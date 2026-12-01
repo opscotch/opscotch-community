@@ -311,6 +311,28 @@
                     }
                 }
             ]
+        },
+        {
+            "name" : "S3 REST",
+            "steps" : [
+                {
+                    "stepId": "s3-request",
+                    "urlGenerator": {
+                        "resource": "apps/aws/s3-urlgenerator.js"
+                    },
+                    "payloadGenerator": {
+                        "resource": "apps/aws/s3-api-payloadgenerator.js"
+                    },
+                    "httpStatusHandling": {
+                        "200-600": {
+                            "resource": "apps/aws/s3-response-handler.js"
+                        }
+                    },
+                    "data": {
+                        "hostId": "s3"
+                    }
+                }
+            ]
         }
     ]
 }

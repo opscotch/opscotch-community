@@ -233,6 +233,14 @@
                     "host": "email.${AWS_REGION}.amazonaws.com",
                     "service": "ses"
                 }
+            },
+            {
+                "id": "s3",
+                "host": "https://s3.${AWS_REGION}.amazonaws.com",
+                "data": {
+                    "host": "s3.${AWS_REGION}.amazonaws.com",
+                    "service": "s3"
+                }
             }
         ],
         "allowDeploymentAccess": [
