@@ -6,7 +6,8 @@ doc
             required: ["operationName", "body"],
             properties: {
                 operationName: {
-                    type: "string"
+                    type: "string",
+                    enum: ["GetObject", "PutObject", "DeleteObject", "ListObjectsV2"]
                 },
                 body: {
                     type: "object"
@@ -29,9 +30,9 @@ doc
         const awsEncode = (value) =>
             encodeURIComponent(String(value)).replace(/[!'()*]/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase());
 
-        const input = JSON.parse(context.getBody() || "{}");
-        const operationName = String(input.operationName || "");
-        const body = input.body || {};
+        const input = JSON.parse(context.getBody());
+        const operationName = input.operationName;
+        const body = input.body;
         const bucket = body.Bucket;
 
         if (!bucket) {
@@ -54,18 +55,12 @@ doc
                 params.push("max-keys=" + awsEncode(body.MaxKeys));
             }
             queryString = params.join("&");
-        } else if (
-            operationName === "GetObject" ||
-            operationName === "PutObject" ||
-            operationName === "DeleteObject"
-        ) {
+        } else {
             if (body.Key == null || body.Key === "") {
                 throw "S3 request body.Key is required for " + operationName;
             }
             // Keep key slash segments as path separators (path-style object URL).
             uri = "/" + String(bucket) + "/" + String(body.Key).replace(/^\/+/, "");
-        } else {
-            throw "Unsupported S3 operationName: " + operationName;
         }
 
         const pathWithQuery = queryString ? uri + "?" + queryString : uri;

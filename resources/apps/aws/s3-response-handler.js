@@ -1,8 +1,19 @@
 doc
     .description("Normalize s3-request HTTP responses into binder-friendly JSON status/body shapes.")
+    .inPropertySchema({
+        type: "object",
+        required: ["s3_operation"],
+        properties: {
+            status_code: { type: ["string", "number"] },
+            s3_operation: {
+                type: "string",
+                enum: ["GetObject", "PutObject", "DeleteObject", "ListObjectsV2"]
+            }
+        }
+    })
     .run(() => {
-        const status = Number(context.getProperty("status_code") || 0);
-        const operation = String(context.getProperty("s3_operation") || "");
+        const status = Number(context.getProperty("status_code"));
+        const operation = context.getProperty("s3_operation");
         const rawBody = context.getBody();
 
         const asObject = (value) => {
@@ -18,9 +29,6 @@ doc
         const parseXmlJson = (xml) => {
             if (xml == null || xml === "") {
                 return {};
-            }
-            if (typeof context.xmlToJson !== "function") {
-                throw "xmlToJson is required to parse S3 XML responses";
             }
             try {
                 return JSON.parse(context.xmlToJson(String(xml)));

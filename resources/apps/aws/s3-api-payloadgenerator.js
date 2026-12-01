@@ -6,7 +6,8 @@ doc
             required: ["operationName", "body"],
             properties: {
                 operationName: {
-                    type: "string"
+                    type: "string",
+                    enum: ["GetObject", "PutObject", "DeleteObject", "ListObjectsV2"]
                 },
                 body: {
                     type: "object"
@@ -15,9 +16,9 @@ doc
         }
     )
     .run(() => {
-        const input = JSON.parse(context.getBody() || "{}");
-        const operationName = String(input.operationName || "");
-        const body = input.body || {};
+        const input = JSON.parse(context.getBody());
+        const operationName = input.operationName;
+        const body = input.body;
 
         context.removeAllHeaders();
 
@@ -28,7 +29,7 @@ doc
             method = "GET";
         } else if (operationName === "DeleteObject") {
             method = "DELETE";
-        } else if (operationName === "PutObject") {
+        } else {
             method = "PUT";
             payload = body.Body != null ? String(body.Body) : "";
             const contentType = body.ContentType != null && body.ContentType !== ""
@@ -38,8 +39,6 @@ doc
             if (body.IfNoneMatch != null && body.IfNoneMatch !== "") {
                 context.setHeader("If-None-Match", String(body.IfNoneMatch));
             }
-        } else {
-            throw "Unsupported S3 operationName: " + operationName;
         }
 
         const bytes = context.bytes();
