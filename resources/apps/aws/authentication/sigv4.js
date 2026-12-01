@@ -169,6 +169,7 @@ doc
 
     const xAmzTarget = getHeaderFirst("x-amz-target"); // JSON-RPC family
     const xAmzContentSha256 = getHeaderFirst("x-amz-content-sha256"); // S3-style often requires this
+    const ifNoneMatch = getHeaderFirst("If-None-Match"); // S3 conditional PutObject
 
     // Host header value must match actual request host (SigV4 requires it signed)
     const host = String(hostData.host).trim().replace(/\s+/g, " ");
@@ -192,6 +193,7 @@ doc
     if (xAmzTarget) headerMap["x-amz-target"] = xAmzTarget;
     if (xAmzContentSha256) headerMap["x-amz-content-sha256"] = xAmzContentSha256;
     if (xAmzSecurityToken) headerMap["x-amz-security-token"] = xAmzSecurityToken;
+    if (ifNoneMatch) headerMap["if-none-match"] = ifNoneMatch;
 
     const { canonicalHeaders, signedHeaders } = buildCanonicalHeaders(headerMap);
 
@@ -246,6 +248,7 @@ doc
     if (xAmzTarget) context.setHeader("x-amz-target", xAmzTarget);
     if (xAmzContentSha256) context.setHeader("x-amz-content-sha256", xAmzContentSha256);
     if (xAmzSecurityToken) context.setHeader("x-amz-security-token", xAmzSecurityToken);
+    if (ifNoneMatch) context.setHeader("If-None-Match", ifNoneMatch);
 
     context.setHeader("Authorization", authorization);
 
