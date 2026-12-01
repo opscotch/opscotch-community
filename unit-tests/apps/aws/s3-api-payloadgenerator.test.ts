@@ -57,4 +57,28 @@ describe('apps/aws/s3-api-payloadgenerator', () => {
     expect(context.getHeader('x-amz-content-sha256')).toBe(sha256Hex(''));
     expect(context.getBody()).toBe('');
   });
+
+  it('PutObject prefers BodyBase64 for binary payloads', async () => {
+    const raw = Buffer.from([0, 1, 2, 255, 10]);
+    const bodyBase64 = raw.toString('base64');
+    const context = createJavascriptContext({
+      body: JSON.stringify({
+        operationName: 'PutObject',
+        body: {
+          Bucket: 'metrics-bucket',
+          Key: 'metrics/year=2023/month=11/day=14/part-a.parquet',
+          BodyBase64: bodyBase64,
+          ContentType: 'application/octet-stream',
+        },
+      }),
+    });
+
+    await suite.run('resource', { context });
+
+    expect(context.__method).toBe('PUT');
+    expect(context.getHeader('Content-Type')).toBe('application/octet-stream');
+    expect(context.getHeader('x-amz-content-sha256')).toBe(
+      createHash('sha256').update(raw).digest('hex'),
+    );
+  });
 });
