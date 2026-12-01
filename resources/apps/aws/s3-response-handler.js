@@ -106,7 +106,25 @@ doc
                 return;
             }
 
-            // GetObject: leave object bytes/JSON body untouched for binders.
+            // GetObject: leave JSON object bodies untouched for binders (model-state, etc.).
+            // Opaque/binary bodies are wrapped as { BodyBase64 } so metric-store can round-trip Parquet.
+            if (operation === "GetObject") {
+                const text = rawBody == null ? "" : String(rawBody);
+                if (text.length === 0) {
+                    context.setBody(JSON.stringify({ BodyBase64: "" }));
+                    return;
+                }
+                try {
+                    JSON.parse(text);
+                    return;
+                } catch (error) {
+                    const bytes = context.bytes();
+                    const handle = bytes.createFromString(text);
+                    context.setBody(JSON.stringify({ BodyBase64: bytes.binaryToBase64(handle) }));
+                    bytes.release([handle]);
+                    return;
+                }
+            }
             return;
         }
 

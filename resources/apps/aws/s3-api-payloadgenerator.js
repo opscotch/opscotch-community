@@ -19,19 +19,26 @@ doc
         const input = JSON.parse(context.getBody());
         const operationName = input.operationName;
         const body = input.body;
+        const bytes = context.bytes();
 
         context.removeAllHeaders();
 
         let method;
-        let payload = "";
+        let textPayload = null;
+        let binaryPayload = null;
+        let hashHandle = null;
+        let releaseHash = false;
 
         if (operationName === "GetObject" || operationName === "ListObjectsV2") {
             method = "GET";
+            hashHandle = bytes.createFromString("");
+            releaseHash = true;
         } else if (operationName === "DeleteObject") {
             method = "DELETE";
+            hashHandle = bytes.createFromString("");
+            releaseHash = true;
         } else {
             method = "PUT";
-            payload = body.Body != null ? String(body.Body) : "";
             const contentType = body.ContentType != null && body.ContentType !== ""
                 ? String(body.ContentType)
                 : "application/octet-stream";
@@ -39,14 +46,31 @@ doc
             if (body.IfNoneMatch != null && body.IfNoneMatch !== "") {
                 context.setHeader("If-None-Match", String(body.IfNoneMatch));
             }
+            // Prefer BodyBase64 for opaque/binary objects (Parquet). Body remains for JSON/text.
+            if (body.BodyBase64 != null && String(body.BodyBase64).length > 0) {
+                binaryPayload = bytes.base64ToBinary(String(body.BodyBase64));
+                hashHandle = binaryPayload;
+            } else {
+                textPayload = body.Body != null ? String(body.Body) : "";
+                hashHandle = bytes.createFromString(textPayload);
+                releaseHash = true;
+            }
         }
 
-        const bytes = context.bytes();
-        const payloadHash = bytes.binaryToHex(bytes.sha256(bytes.createFromString(payload))).toLowerCase();
+        const payloadHash = bytes.binaryToHex(bytes.sha256(hashHandle)).toLowerCase();
         context.setHeader("x-amz-content-sha256", payloadHash);
 
         context.setHttpMethod(method);
         context.setProperty("method", method);
         context.setProperty("s3_operation", operationName);
-        context.setBody(payload);
+        if (binaryPayload != null) {
+            context.setBody(binaryPayload);
+        } else if (textPayload != null) {
+            context.setBody(textPayload);
+        } else {
+            context.setBody("");
+        }
+        if (releaseHash && hashHandle != null) {
+            bytes.release([hashHandle]);
+        }
     });
