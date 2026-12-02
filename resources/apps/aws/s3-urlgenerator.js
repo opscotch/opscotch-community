@@ -43,7 +43,7 @@ doc
         let queryString = "";
 
         if (operationName === "ListObjectsV2") {
-            uri = "/" + String(bucket);
+            uri = "/" + awsEncode(String(bucket));
             const params = ["list-type=2"];
             if (body.Prefix != null && body.Prefix !== "") {
                 params.push("prefix=" + awsEncode(body.Prefix));
@@ -60,7 +60,13 @@ doc
                 throw "S3 request body.Key is required for " + operationName;
             }
             // Keep key slash segments as path separators (path-style object URL).
-            uri = "/" + String(bucket) + "/" + String(body.Key).replace(/^\/+/, "");
+            // Encode each segment so Athena-style keys (year=2026) are not misparsed as query syntax.
+            const keyPath = String(body.Key)
+                .replace(/^\/+/, "")
+                .split("/")
+                .map((seg) => awsEncode(seg))
+                .join("/");
+            uri = "/" + awsEncode(String(bucket)) + "/" + keyPath;
         }
 
         const pathWithQuery = queryString ? uri + "?" + queryString : uri;
