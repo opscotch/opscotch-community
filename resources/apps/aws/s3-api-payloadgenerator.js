@@ -49,7 +49,11 @@ doc
             // Prefer BodyBase64 for opaque/binary objects (Parquet). Body remains for JSON/text.
             if (body.BodyBase64 != null && String(body.BodyBase64).length > 0) {
                 binaryPayload = bytes.base64ToBinary(String(body.BodyBase64));
-                hashHandle = binaryPayload;
+                // S3 accepts UNSIGNED-PAYLOAD. Hashing the same binary handle then
+                // setBody(handle) has produced XAmzContentSHA256Mismatch in Lambda
+                // (apps-source #476) even when SigV4 used the precomputed header.
+                context.setHeader("x-amz-content-sha256", "UNSIGNED-PAYLOAD");
+                hashHandle = null;
             } else {
                 textPayload = body.Body != null ? String(body.Body) : "";
                 hashHandle = bytes.createFromString(textPayload);
@@ -57,8 +61,10 @@ doc
             }
         }
 
-        const payloadHash = bytes.binaryToHex(bytes.sha256(hashHandle)).toLowerCase();
-        context.setHeader("x-amz-content-sha256", payloadHash);
+        if (hashHandle != null) {
+            const payloadHash = bytes.binaryToHex(bytes.sha256(hashHandle)).toLowerCase();
+            context.setHeader("x-amz-content-sha256", payloadHash);
+        }
 
         context.setHttpMethod(method);
         context.setProperty("method", method);
