@@ -140,5 +140,14 @@ doc
             }
         })();
 
-        context.setBody(JSON.stringify(errorPayload(parsed)));
+        const payload = errorPayload(parsed);
+        console.log(
+            "s3-response-handler error operation=" +
+                operation +
+                " status=" +
+                status +
+                " body=" +
+                JSON.stringify(payload)
+        );
+        context.setBody(JSON.stringify(payload));
     });
