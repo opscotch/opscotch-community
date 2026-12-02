@@ -1,0 +1,16 @@
+{
+  "workflows": [
+    {
+      "name": "parquet read write",
+      "steps": [
+        {
+          "stepId": "parquet-read-write",
+          "type": "scripted",
+          "resultsProcessor": {
+            "resource": "/general/parquet-read-write.js"
+          }
+        }
+      ]
+    }
+  ]
+}
