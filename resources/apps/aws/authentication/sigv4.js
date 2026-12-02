@@ -229,10 +229,16 @@ doc
     // Payload hash:
     // - Prefer x-amz-content-sha256 when callers already hashed the exact bytes that will be sent
     //   (e.g. S3 PutObject BodyBase64). Re-hashing context.getBody() as UTF-8 breaks binary bodies.
+    // - S3 UNSIGNED-PAYLOAD must keep that exact spelling (do not lowercase).
+    // - Hex SHA-256 digests are normalized to lowercase.
     // - Otherwise SHA256 of the UTF-8 body string (Query / JSON REST).
-    const hashedPayload = xAmzContentSha256
-      ? String(xAmzContentSha256).trim().toLowerCase()
-      : strSha256Hex(bodyStr);
+    let hashedPayload;
+    if (xAmzContentSha256) {
+      const raw = String(xAmzContentSha256).trim();
+      hashedPayload = raw.toUpperCase() === "UNSIGNED-PAYLOAD" ? "UNSIGNED-PAYLOAD" : raw.toLowerCase();
+    } else {
+      hashedPayload = strSha256Hex(bodyStr);
+    }
 
     const canonicalRequest =
       `${method}\n` +
