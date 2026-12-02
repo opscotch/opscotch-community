@@ -201,9 +201,12 @@ doc
     const canonQs = canonicalQueryString(queryStr);
 
     // Payload hash:
-    // - For most services: SHA256 of UTF-8 body string is correct.
-    // - For S3 binary bodies: you need raw bytes hashing; if Opscotch provides body bytes, swap in here.
-    const hashedPayload = strSha256Hex(bodyStr);
+    // - Prefer x-amz-content-sha256 when callers already hashed the exact bytes that will be sent
+    //   (e.g. S3 PutObject BodyBase64). Re-hashing context.getBody() as UTF-8 breaks binary bodies.
+    // - Otherwise SHA256 of the UTF-8 body string (Query / JSON REST).
+    const hashedPayload = xAmzContentSha256
+      ? String(xAmzContentSha256).trim().toLowerCase()
+      : strSha256Hex(bodyStr);
 
     const canonicalRequest =
       `${method}\n` +
