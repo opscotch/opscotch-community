@@ -1,5 +1,5 @@
 doc
-    .description("Build path-style S3 request URL from an aws-services { operationName, body } envelope.")
+    .description("Build path-style or virtual-hosted S3 request URL from an aws-services { operationName, body } envelope.")
     .inSchema(
         {
             type: "object",
@@ -39,11 +39,22 @@ doc
             throw "S3 request body.Bucket is required";
         }
 
+        const hostId = context.getData("hostId");
+        let addressingStyle = "path";
+        try {
+            const hostData = JSON.parse(context.getRestrictedDataFromHost(hostId));
+            if (hostData && (hostData.addressingStyle === "virtual" || hostData.virtualHosted === true)) {
+                addressingStyle = "virtual";
+            }
+        } catch (error) {
+            addressingStyle = "path";
+        }
+
         let uri;
         let queryString = "";
 
         if (operationName === "ListObjectsV2") {
-            uri = "/" + awsEncode(String(bucket));
+            uri = addressingStyle === "virtual" ? "/" : "/" + awsEncode(String(bucket));
             const params = ["list-type=2"];
             if (body.Prefix != null && body.Prefix !== "") {
                 params.push("prefix=" + awsEncode(body.Prefix));
@@ -59,19 +70,25 @@ doc
             if (body.Key == null || body.Key === "") {
                 throw "S3 request body.Key is required for " + operationName;
             }
-            // Keep key slash segments as path separators (path-style object URL).
-            // Encode each segment so Athena-style keys (year=2026) are not misparsed as query syntax.
+            // Keep key slash segments as path separators.
+            // Encode each segment so Athena-style keys (year=2026) match AWS CLI request URIs.
             const keyPath = String(body.Key)
                 .replace(/^\/+/, "")
                 .split("/")
                 .map((seg) => awsEncode(seg))
                 .join("/");
-            uri = "/" + awsEncode(String(bucket)) + "/" + keyPath;
+            if (addressingStyle === "virtual") {
+                // Host already carries the bucket ({bucket}.s3.{region}.amazonaws.com).
+                uri = "/" + keyPath;
+            } else {
+                uri = "/" + awsEncode(String(bucket)) + "/" + keyPath;
+            }
         }
 
         const pathWithQuery = queryString ? uri + "?" + queryString : uri;
-        context.setUrl(context.getData("hostId"), pathWithQuery);
+        context.setUrl(hostId, pathWithQuery);
         context.setProperty("uri", uri);
         context.setProperty("queryString", queryString);
         context.setProperty("s3_operation", operationName);
+        context.setProperty("s3_addressing_style", addressingStyle);
     });
