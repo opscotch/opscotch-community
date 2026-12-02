@@ -56,13 +56,39 @@ doc
           "%" + c.charCodeAt(0).toString(16).toUpperCase()
         );
 
+    // S3 SigV4 uses disableDoubleEncoding: leave existing %XX escapes intact so
+    // pre-encoded Athena keys (year%3D2026) match the request URI (botocore/CLI).
+    const awsEncodePathSegment = (s, disableDoubleEncoding) => {
+      const str = String(s);
+      if (!disableDoubleEncoding) {
+        return awsEncode(str);
+      }
+      let out = "";
+      for (let i = 0; i < str.length; i += 1) {
+        const c = str[i];
+        if (
+          c === "%" &&
+          i + 2 < str.length &&
+          /[0-9A-Fa-f]/.test(str[i + 1]) &&
+          /[0-9A-Fa-f]/.test(str[i + 2])
+        ) {
+          out += str.slice(i, i + 3).toUpperCase();
+          i += 2;
+          continue;
+        }
+        out += awsEncode(c);
+      }
+      return out;
+    };
+
     const canonicalUri = (path) => {
       if (!path || path === "") return "/";
+      const disableDoubleEncoding = String(hostData.service || "").toLowerCase() === "s3";
       // Preserve slashes by encoding segments
       // Keep leading/trailing slashes as split/join preserves empty segments.
       const encoded = String(path)
         .split("/")
-        .map(seg => awsEncode(seg))
+        .map(seg => awsEncodePathSegment(seg, disableDoubleEncoding))
         .join("/");
       // Ensure / is / (awsEncode doesn't encode it anyway, but keep defensive)
       return encoded.replace(/%2F/gi, "/");
