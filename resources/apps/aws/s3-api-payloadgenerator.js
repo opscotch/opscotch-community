@@ -70,10 +70,15 @@ doc
         context.setProperty("method", method);
         context.setProperty("s3_operation", operationName);
         if (binaryPayload != null) {
-            context.setBody(binaryPayload);
+            // Prefer setStream: setBody(ByteBufferHandle) historically stringified the
+            // handle id (random int) and uploaded that as the S3 object body (#477).
+            context.setBody(null);
+            context.setStream(bytes.reader(binaryPayload));
         } else if (textPayload != null) {
+            context.setStream(null);
             context.setBody(textPayload);
         } else {
+            context.setStream(null);
             context.setBody("");
         }
         if (releaseHash && hashHandle != null) {
