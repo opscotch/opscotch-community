@@ -1,0 +1,12 @@
+{
+  "enabled": true,
+  "fromDirectory": "/general/",
+  "testThisStep": "parquet-read-write",
+  "useThisTestConfigFile": "parquet-read-write.config.json",
+  "theseMetricsShouldHaveBeenSent": [
+    {
+      "key": "parquet-read-write-pass",
+      "value": 1.0
+    }
+  ]
+}
