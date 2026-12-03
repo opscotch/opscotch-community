@@ -22,6 +22,15 @@ doc
             properties: {
                 hostId: {
                     type: "string"
+                },
+                addressingStyle: {
+                    type: "string",
+                    enum: ["path", "virtual"],
+                    description: "S3 URL style. Prefer bootstrap/step data — urlGenerator cannot call getRestrictedDataFromHost."
+                },
+                virtualHosted: {
+                    type: "boolean",
+                    description: "Alias for addressingStyle=virtual when set true."
                 }
             }
         }
@@ -40,14 +49,22 @@ doc
         }
 
         const hostId = context.getData("hostId");
+        // urlGenerator runs in JavascriptContext, which does not expose
+        // getRestrictedDataFromHost (auth-only). Read style from merged step data.
         let addressingStyle = "path";
-        try {
-            const hostData = JSON.parse(context.getRestrictedDataFromHost(hostId));
-            if (hostData && (hostData.addressingStyle === "virtual" || hostData.virtualHosted === true)) {
-                addressingStyle = "virtual";
+        const styleData = context.getData("addressingStyle");
+        const virtualFlag = context.getData("virtualHosted");
+        if (styleData === "virtual" || virtualFlag === "true" || virtualFlag === true) {
+            addressingStyle = "virtual";
+        } else if (typeof context.getRestrictedDataFromHost === "function") {
+            try {
+                const hostData = JSON.parse(context.getRestrictedDataFromHost(hostId));
+                if (hostData && (hostData.addressingStyle === "virtual" || hostData.virtualHosted === true)) {
+                    addressingStyle = "virtual";
+                }
+            } catch (error) {
+                addressingStyle = "path";
             }
-        } catch (error) {
-            addressingStyle = "path";
         }
 
         let uri;
