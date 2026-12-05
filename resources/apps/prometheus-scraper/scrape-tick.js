@@ -2,13 +2,18 @@ doc
   .description("Dispatch configured scrape targets (or body.targetId / body.targets) to scrape-target.")
   .asUserErrors()
   .inSchema({
-    type: "object",
-    description: "Optional filter for scrape-now. Empty body scrapes all bootstrap targets.",
-    additionalProperties: true,
-    properties: {
-      targetId: { type: "string" },
-      targets: { type: "array", items: { type: "string" } }
-    }
+    description: "Optional filter for scrape-now. Timer ticks are null/empty and scrape all bootstrap targets.",
+    oneOf: [
+      { type: "null" },
+      {
+        type: "object",
+        additionalProperties: true,
+        properties: {
+          targetId: { type: "string" },
+          targets: { type: "array", items: { type: "string" } }
+        }
+      }
+    ]
   })
   .dataSchema({
     type: "object",
