@@ -1,0 +1,26 @@
+{
+    "comment": "Local verification sink that receives async fan-out envelopes from elasticbeat-receiver",
+    "defaultStepProperties": {
+        "type": "scripted"
+    },
+    "workflows": [
+        {
+            "name": "elasticbeat sample sink",
+            "steps": [
+                {
+                    "stepId": "receive-beat-event",
+                    "trigger": {
+                        "deploymentAccess": {
+                            "ids": [
+                                "beats-receive"
+                            ]
+                        }
+                    },
+                    "resultsProcessor": {
+                        "resource": "/apps/opscotch-elasticbeat-receiver/sample-sink.js"
+                    }
+                }
+            ]
+        }
+    ]
+}
