@@ -1,4 +1,4 @@
-// @opscotch-include "libs/bootstrap-data.js"
+// @opscotch-include "apps/opscotch-metricbeat-omad-mapper/libs/bootstrap-data.js"
 doc
   .description("Map an elasticbeat-receiver fan-out envelope (or explain a Beat doc) into OMAD observations using bootstrap interest rules and omad annotations.")
   .asUserErrors()

@@ -1,4 +1,4 @@
-// @opscotch-include "libs/bootstrap-data.js"
+// @opscotch-include "apps/opscotch-metricbeat-omad-mapper/libs/bootstrap-data.js"
 doc
   .description("Forward a metric-store observation batch produced by map-beat-event to metric-store/receive-metrics.")
   .asUserErrors()

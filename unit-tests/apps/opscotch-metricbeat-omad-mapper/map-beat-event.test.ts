@@ -3,13 +3,14 @@ import path from 'node:path';
 import { createJavascriptContext, createResourceSuite } from '@opscotch/resource-testkit';
 import { describe, expect, it } from 'vitest';
 
-const resourcesRoot = path.resolve(import.meta.dirname, '../../../resources/apps/opscotch-metricbeat-omad-mapper');
+const communityResourcesRoot = path.resolve(import.meta.dirname, '../../../resources');
+const resourcesRoot = path.resolve(communityResourcesRoot, 'apps/opscotch-metricbeat-omad-mapper');
 const sharedOmadJsLibsRoot = resourcesRoot;
 const fixturesRoot = path.resolve(import.meta.dirname, '../../../apps/opscotch-metricbeat-omad-mapper/fixtures');
 const mapResource = path.join(resourcesRoot, 'map-beat-event.js');
 
 const suite = createResourceSuite({
-  resourceDirs: [resourcesRoot, sharedOmadJsLibsRoot],
+  resourceDirs: [communityResourcesRoot, resourcesRoot],
   resources: [{ id: 'map-beat-event', resource: mapResource }],
 });
 
