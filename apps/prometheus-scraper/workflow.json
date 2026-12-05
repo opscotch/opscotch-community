@@ -1,0 +1,75 @@
+{
+  "comment": "Generic Prometheus/OpenMetrics scraper (#82). Scrapes via bootstrap host-ref, parses exposition, async fan-out of neutral sample envelopes.",
+  "defaultStepProperties": {
+    "type": "scripted"
+  },
+  "data": {
+    "debug_log": false,
+    "defaultPath": "/metrics",
+    "defaultIntervalMs": 15000,
+    "targets": [],
+    "fanoutTargets": []
+  },
+  "workflows": [
+    {
+      "name": "prometheus-scraper",
+      "steps": [
+        {
+          "stepId": "scrape-tick",
+          "comment": "Periodic tick: dispatch each configured target to scrape-target.",
+          "trigger": {
+            "timer": {
+              "delay": 5000,
+              "period": 15000
+            }
+          },
+          "resultsProcessor": {
+            "resource": "/apps/prometheus-scraper/scrape-tick.js"
+          }
+        },
+        {
+          "stepId": "scrape-now",
+          "comment": "Invocable scrape: body may list targetId(s) or empty for all targets.",
+          "trigger": {
+            "deploymentAccess": {
+              "ids": ["scrape-now-callers"]
+            }
+          },
+          "resultsProcessor": {
+            "resource": "/apps/prometheus-scraper/scrape-tick.js"
+          }
+        },
+        {
+          "stepId": "scrape-target",
+          "comment": "HTTP GET one target via host-ref; parse exposition; fan-out envelope.",
+          "httpTimeout": 30000,
+          "urlGenerator": {
+            "resource": "/apps/prometheus-scraper/scrape-url-generator.js"
+          },
+          "resultsProcessor": {
+            "resource": "/apps/prometheus-scraper/scrape-results-processor.js"
+          },
+          "httpStatusHandling": {
+            "401-403": {
+              "resource": "/apps/prometheus-scraper/scrape-http-error.js",
+              "data": { "authError": true }
+            },
+            "400-400": {
+              "resource": "/apps/prometheus-scraper/scrape-http-error.js"
+            },
+            "404-599": {
+              "resource": "/apps/prometheus-scraper/scrape-http-error.js"
+            }
+          }
+        },
+        {
+          "stepId": "parse-exposition",
+          "comment": "Pure parse helper for tests / explain.",
+          "resultsProcessor": {
+            "resource": "/apps/prometheus-scraper/parse-exposition.js"
+          }
+        }
+      ]
+    }
+  ]
+}
