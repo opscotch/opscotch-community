@@ -1,8 +1,6 @@
 # Prometheus scraper (`prometheus-scraper`)
 
-Generic Opscotch app that scrapes Prometheus/OpenMetrics exposition endpoints via bootstrap **host-ref**, parses samples, and asynchronously fans a neutral envelope to other apps ([#82](https://github.com/opscotch/opscotch-community/issues/82)).
-
-OMAD-agnostic — pair with [`prometheus-omad-mapper`](https://github.com/opscotch/opscotch-apps-source/issues/511) for metric-store ingest.
+Generic Opscotch app that scrapes Prometheus/OpenMetrics exposition endpoints via bootstrap **host-ref**, parses samples, and asynchronously fans a neutral envelope to other apps.
 
 ## Flow
 
@@ -74,5 +72,5 @@ See [`bootstrap.json`](./bootstrap.json). Auth example:
 ## Non-goals (v1)
 
 - PromQL `/api/v1/query` (`scrapeKind: query` later)
-- OMAD interest / metric-store writes
+- Interpreting or filtering samples for a particular consumer
 - mTLS (unless host entry supports it later)

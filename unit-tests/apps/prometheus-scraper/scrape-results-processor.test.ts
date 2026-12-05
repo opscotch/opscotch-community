@@ -21,7 +21,7 @@ describe('apps/prometheus-scraper scrape-results-processor', () => {
     const context = createJavascriptContext({
       body: fixture,
       data: {
-        fanoutTargets: [{ deploymentAccessId: 'prometheus-omad-mapper', stepId: 'receive-prom-event' }],
+        fanoutTargets: [{ deploymentAccessId: 'sample-sink', stepId: 'receive-prom-event' }],
       },
       properties: {
         prom_scrape_target: JSON.stringify({
@@ -44,7 +44,7 @@ describe('apps/prometheus-scraper scrape-results-processor', () => {
     });
     expect(context.__sendToStepAndForgetCalls).toHaveLength(1);
     const call = context.__sendToStepAndForgetCalls[0];
-    expect(call.deploymentAccessId).toBe('prometheus-omad-mapper');
+    expect(call.deploymentAccessId).toBe('sample-sink');
     expect(call.stepName).toBe('receive-prom-event');
     const envelope = JSON.parse(String(call.body));
     expect(envelope).toMatchObject({
