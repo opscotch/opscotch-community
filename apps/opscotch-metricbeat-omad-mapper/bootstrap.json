@@ -1,0 +1,107 @@
+[
+  {
+    "deploymentId": "metricbeat-omad-mapper",
+    "remoteConfiguration": "workflow.json",
+    "startupPriority": 35,
+    "data": {
+      "app": "metricbeat-omad-mapper",
+      "role": "beat-to-omad-mapper",
+      "producer": "metricbeat-omad-mapper",
+      "dropUnmatched": true,
+      "deploymentIdFrom": "host.name",
+      "defaultDeploymentId": "onprem",
+      "timestampFrom": "@timestamp",
+      "storeAccessId": "metric-store-worker",
+      "storeStepId": "receive-metrics",
+      "interest": [
+        {
+          "id": "system.cpu.util",
+          "match": { "event.module": "system", "event.dataset": "system.cpu" },
+          "valueFrom": "system.cpu.total.norm.pct",
+          "scale": 100,
+          "metricName": "cpu.utilisation",
+          "metadataFrom": { "host": "host.name" },
+          "omad": {
+            "profile": "host-gauge-high",
+            "enabledDetectors": ["MEAN_HIGH", "LEVEL_SHIFT_UP", "TREND_UP", "MISSING"],
+            "policyVersion": "host-v1"
+          }
+        },
+        {
+          "id": "system.memory.used",
+          "match": { "event.dataset": "system.memory" },
+          "valueFrom": "system.memory.actual.used.pct",
+          "metricName": "mem.used_pct",
+          "metadataFrom": { "host": "host.name" },
+          "omad": {
+            "profile": "host-gauge-high",
+            "enabledDetectors": ["MEAN_HIGH", "LEVEL_SHIFT_UP", "TREND_UP", "MISSING"],
+            "policyVersion": "host-v1"
+          }
+        },
+        {
+          "id": "system.filesystem.used",
+          "match": { "event.dataset": "system.filesystem" },
+          "valueFrom": "system.filesystem.used.pct",
+          "metricName": "disk.used_pct.${system.filesystem.mount_point}",
+          "metadataFrom": {
+            "mount": "system.filesystem.mount_point",
+            "host": "host.name"
+          },
+          "omad": {
+            "profile": "host-disk",
+            "enabledDetectors": ["MEAN_HIGH", "TREND_UP", "LEVEL_SHIFT_UP", "MISSING"],
+            "policyVersion": "host-v1"
+          }
+        },
+        {
+          "id": "system.network.in",
+          "match": { "event.dataset": "system.network" },
+          "valueFrom": "system.network.in.bytes",
+          "metricName": "net.rx_bytes.${system.network.name}",
+          "metadataFrom": {
+            "iface": "system.network.name",
+            "host": "host.name"
+          },
+          "omad": {
+            "profile": "host-net",
+            "enabledDetectors": ["MEAN_HIGH", "LEVEL_SHIFT_UP", "VARIANCE_HIGH", "MISSING"],
+            "policyVersion": "host-v1"
+          }
+        },
+        {
+          "id": "system.network.out",
+          "match": { "event.dataset": "system.network" },
+          "valueFrom": "system.network.out.bytes",
+          "metricName": "net.tx_bytes.${system.network.name}",
+          "metadataFrom": {
+            "iface": "system.network.name",
+            "host": "host.name"
+          },
+          "omad": {
+            "profile": "host-net",
+            "enabledDetectors": ["MEAN_HIGH", "LEVEL_SHIFT_UP", "VARIANCE_HIGH", "MISSING"],
+            "policyVersion": "host-v1"
+          }
+        }
+      ],
+      "profiles": {
+        "host-gauge-high": { "meanZScore": 3, "levelShiftZScore": 3 },
+        "host-disk": { "meanZScore": 2.5, "trendSlope": 0.01 },
+        "host-net": { "meanZScore": 3, "varianceRatioHigh": 4 }
+      }
+    },
+    "allowDeploymentAccess": [
+      {
+        "id": "beats-receive",
+        "deploymentId": "elasticbeat-receiver",
+        "access": "receive"
+      },
+      {
+        "id": "metric-store-worker",
+        "deploymentId": "metric-store",
+        "access": "call"
+      }
+    ]
+  }
+]

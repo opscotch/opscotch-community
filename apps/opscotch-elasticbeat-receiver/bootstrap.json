@@ -1,0 +1,51 @@
+[
+    {
+        "deploymentId": "elasticbeat-receiver",
+        "remoteConfiguration": "workflow.json",
+        "startupPriority": 10,
+        "data": {
+            "debug_log": false,
+            "es": {
+                "clusterName": "opscotch-beats",
+                "nodeName": "opscotch-elasticbeat-receiver",
+                "version": "8.11.0",
+                "clusterUuid": "opscotch-elasticbeat-receiver"
+            },
+            "fanoutTargets": [
+                {
+                    "deploymentAccessId": "sample-sink",
+                    "stepId": "receive-beat-event"
+                }
+            ]
+        },
+        "allowHttpServerAccess": [
+            {
+                "id": "es-http",
+                "port": 9200,
+                "bindAddress": "127.0.0.1"
+            }
+        ],
+        "allowDeploymentAccess": [
+            {
+                "id": "sample-sink",
+                "deploymentId": "elasticbeat-sample-sink",
+                "access": "call"
+            }
+        ]
+    },
+    {
+        "deploymentId": "elasticbeat-sample-sink",
+        "remoteConfiguration": "sample-sink.workflow.json",
+        "startupPriority": 20,
+        "data": {
+            "debug_log": true
+        },
+        "allowDeploymentAccess": [
+            {
+                "id": "beats-receive",
+                "deploymentId": "elasticbeat-receiver",
+                "access": "receive"
+            }
+        ]
+    }
+]
