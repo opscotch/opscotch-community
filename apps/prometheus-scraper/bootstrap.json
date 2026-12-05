@@ -1,0 +1,62 @@
+[
+  {
+    "deploymentId": "prometheus-scraper",
+    "remoteConfiguration": "workflow.json",
+    "startupPriority": 15,
+    "data": {
+      "app": "prometheus-scraper",
+      "debug_log": false,
+      "defaultPath": "/metrics",
+      "targets": [
+        {
+          "id": "node-local",
+          "hostRef": "prom-node",
+          "path": "/metrics",
+          "scrapeKind": "exposition"
+        }
+      ],
+      "fanoutTargets": [
+        {
+          "deploymentAccessId": "sample-sink",
+          "stepId": "receive-prom-event"
+        }
+      ]
+    },
+    "allowExternalHostAccess": [
+      {
+        "id": "prom-node",
+        "host": "http://127.0.0.1:9100",
+        "httpTimeout": 15000,
+        "allowList": [
+          { "method": "GET", "uriPattern": "/metrics.*" }
+        ]
+      }
+    ],
+    "allowDeploymentAccess": [
+      {
+        "id": "scrape-now-callers",
+        "deploymentId": "REPLACE_CALLER",
+        "access": "receive"
+      },
+      {
+        "id": "sample-sink",
+        "deploymentId": "prometheus-sample-sink",
+        "access": "call"
+      }
+    ]
+  },
+  {
+    "deploymentId": "prometheus-sample-sink",
+    "remoteConfiguration": "sample-sink.workflow.json",
+    "data": {
+      "debug_log": true
+    },
+    "allowDeploymentAccess": [
+      {
+        "id": "prom-receive",
+        "deploymentId": "prometheus-scraper",
+        "access": "receive"
+      }
+    ]
+  }
+]

@@ -1,0 +1,24 @@
+{
+  "comment": "Local verification sink for prometheus-scraper fan-out envelopes",
+  "defaultStepProperties": {
+    "type": "scripted"
+  },
+  "workflows": [
+    {
+      "name": "prometheus-sample-sink",
+      "steps": [
+        {
+          "stepId": "receive-prom-event",
+          "trigger": {
+            "deploymentAccess": {
+              "ids": ["prom-receive"]
+            }
+          },
+          "resultsProcessor": {
+            "resource": "/apps/prometheus-scraper/sample-sink.js"
+          }
+        }
+      ]
+    }
+  ]
+}
