@@ -1,0 +1,153 @@
+{
+    "comment": "Minimal Elasticsearch-compatible HTTP facade for Elastic Beats with async fan-out to other Opscotch apps",
+    "defaultStepProperties": {
+        "type": "scripted"
+    },
+    "workflows": [
+        {
+            "name": "elasticbeat elasticsearch receiver",
+            "steps": [
+                {
+                    "stepId": "es-http-get",
+                    "trigger": {
+                        "http": {
+                            "server": "es-http",
+                            "path": "/.*",
+                            "method": "GET"
+                        }
+                    },
+                    "resultsProcessor": {
+                        "processors": [
+                            {
+                                "script": "var event = JSON.parse(context.getBody() || \"{}\"); context.setProperty(\"es_http_event\", JSON.stringify(event)); context.setBody(event.body == null ? \"\" : String(event.body));"
+                            },
+                            {
+                                "resource": "/httpserver/clear-headers.js"
+                            },
+                            {
+                                "resource": "/apps/opscotch-elasticbeat-receiver/router.js"
+                            }
+                        ]
+                    }
+                },
+                {
+                    "stepId": "es-http-head",
+                    "trigger": {
+                        "http": {
+                            "server": "es-http",
+                            "path": "/.*",
+                            "method": "HEAD"
+                        }
+                    },
+                    "resultsProcessor": {
+                        "processors": [
+                            {
+                                "script": "var event = JSON.parse(context.getBody() || \"{}\"); context.setProperty(\"es_http_event\", JSON.stringify(event)); context.setBody(event.body == null ? \"\" : String(event.body));"
+                            },
+                            {
+                                "resource": "/httpserver/clear-headers.js"
+                            },
+                            {
+                                "resource": "/apps/opscotch-elasticbeat-receiver/router.js"
+                            }
+                        ]
+                    }
+                },
+                {
+                    "stepId": "es-http-post",
+                    "trigger": {
+                        "http": {
+                            "server": "es-http",
+                            "path": "/.*",
+                            "method": "POST"
+                        }
+                    },
+                    "resultsProcessor": {
+                        "processors": [
+                            {
+                                "script": "var event = JSON.parse(context.getBody() || \"{}\"); context.setProperty(\"es_http_event\", JSON.stringify(event)); context.setBody(event.body == null ? \"\" : String(event.body));"
+                            },
+                            {
+                                "resource": "/httpserver/clear-headers.js"
+                            },
+                            {
+                                "resource": "/apps/opscotch-elasticbeat-receiver/router.js"
+                            }
+                        ]
+                    }
+                },
+                {
+                    "stepId": "es-http-put",
+                    "trigger": {
+                        "http": {
+                            "server": "es-http",
+                            "path": "/.*",
+                            "method": "PUT"
+                        }
+                    },
+                    "resultsProcessor": {
+                        "processors": [
+                            {
+                                "script": "var event = JSON.parse(context.getBody() || \"{}\"); context.setProperty(\"es_http_event\", JSON.stringify(event)); context.setBody(event.body == null ? \"\" : String(event.body));"
+                            },
+                            {
+                                "resource": "/httpserver/clear-headers.js"
+                            },
+                            {
+                                "resource": "/apps/opscotch-elasticbeat-receiver/router.js"
+                            }
+                        ]
+                    }
+                },
+                {
+                    "stepId": "es-http-delete",
+                    "trigger": {
+                        "http": {
+                            "server": "es-http",
+                            "path": "/.*",
+                            "method": "DELETE"
+                        }
+                    },
+                    "resultsProcessor": {
+                        "processors": [
+                            {
+                                "script": "var event = JSON.parse(context.getBody() || \"{}\"); context.setProperty(\"es_http_event\", JSON.stringify(event)); context.setBody(event.body == null ? \"\" : String(event.body));"
+                            },
+                            {
+                                "resource": "/httpserver/clear-headers.js"
+                            },
+                            {
+                                "resource": "/apps/opscotch-elasticbeat-receiver/router.js"
+                            }
+                        ]
+                    }
+                },
+                {
+                    "stepId": "cluster-info",
+                    "resultsProcessor": {
+                        "processors": [
+                            {
+                                "resource": "/httpserver/clear-headers.js"
+                            },
+                            {
+                                "resource": "/apps/opscotch-elasticbeat-receiver/cluster-info.js"
+                            }
+                        ]
+                    }
+                },
+                {
+                    "stepId": "bulk-ingest",
+                    "resultsProcessor": {
+                        "resource": "/apps/opscotch-elasticbeat-receiver/bulk-ingest.js"
+                    }
+                },
+                {
+                    "stepId": "stub-ok",
+                    "resultsProcessor": {
+                        "resource": "/apps/opscotch-elasticbeat-receiver/stub-ok.js"
+                    }
+                }
+            ]
+        }
+    ]
+}

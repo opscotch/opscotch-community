@@ -1,0 +1,7 @@
+{
+  "@timestamp": "2026-12-05T04:00:00.000Z",
+  "agent": { "type": "filebeat", "version": "8.11.0" },
+  "event": { "module": "system", "dataset": "system.syslog" },
+  "host": { "name": "web-1" },
+  "message": "not a metricbeat system gauge"
+}

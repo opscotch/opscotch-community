@@ -1,0 +1,59 @@
+{
+  "comment": "Metricbeat → OMAD mapper (#506). Receives elasticbeat-receiver fan-out envelopes, keeps bootstrap-declared interest, stamps metadata.omad, forwards observation batches to metric-store.",
+  "defaultStepProperties": {
+    "type": "scripted"
+  },
+  "data": {
+    "producer": "metricbeat-omad-mapper",
+    "dropUnmatched": true,
+    "deploymentIdFrom": "host.name",
+    "defaultDeploymentId": "onprem",
+    "timestampFrom": "@timestamp",
+    "storeAccessId": "metric-store-worker",
+    "storeStepId": "receive-metrics"
+  },
+  "workflows": [
+    {
+      "name": "metricbeat-omad-mapper",
+      "steps": [
+        {
+          "stepId": "receive-beat-event",
+          "comment": "Fan-out receive from elasticbeat-receiver → map → forward.",
+          "trigger": {
+            "deploymentAccess": {
+              "ids": ["beats-receive"]
+            }
+          },
+          "resultsProcessor": {
+            "resource": "/apps/opscotch-metricbeat-omad-mapper/receive-beat-event.js"
+          }
+        },
+        {
+          "stepId": "map-beat-event",
+          "comment": "Pure map / explain. Body may be a fan-out envelope or { operation: explain, doc }.",
+          "resultsProcessor": {
+            "resource": "/apps/opscotch-metricbeat-omad-mapper/map-beat-event.js"
+          }
+        },
+        {
+          "stepId": "forward-observations",
+          "comment": "Forward mapped batch to metric-store/receive-metrics.",
+          "resultsProcessor": {
+            "resource": "/apps/opscotch-metricbeat-omad-mapper/forward-observations.js"
+          }
+        },
+        {
+          "stepId": "explain",
+          "comment": "Operator dry-run: which interest rules hit a Beat doc.",
+          "resultsProcessor": {
+            "processors": [
+              {
+                "script": "var raw = context.getBody() || \"{}\"; var req; try { req = JSON.parse(raw); } catch (e) { context.addUserError(\"explain body must be JSON\"); return; } if (req.operation == null) { req.operation = \"explain\"; } var result = context.sendToStep(\"map-beat-event\", JSON.stringify(req)); if (result.isErrored()) { context.addUserError(result.getFirstError(result.getAllErrors())); return; } context.removeAllHeaders(); context.setBody(result.getBody());"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
