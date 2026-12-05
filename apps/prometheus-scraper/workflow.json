@@ -1,5 +1,5 @@
 {
-  "comment": "Generic Prometheus/OpenMetrics scraper (#82). Scrapes via bootstrap host-ref, parses exposition, async fan-out of neutral sample envelopes.",
+  "comment": "Generic Prometheus/OpenMetrics scraper. Scrapes via bootstrap host-ref, parses exposition, async fan-out of neutral sample envelopes.",
   "defaultStepProperties": {
     "type": "scripted"
   },
