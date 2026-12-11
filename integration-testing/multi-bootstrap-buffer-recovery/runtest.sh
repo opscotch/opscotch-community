@@ -224,16 +224,18 @@ assert_warning_suppressed() {
     local stable_since=0
     local count
 
-    # The connection phase starts work asynchronously.  Rather than sampling
-    # in the middle of first attempts, wait until warning production has
-    # quiesced after the activation barrier.  Repeated warnings prevent this
-    # condition and time out, which is the failure this assertion is intended
-    # to detect.
+    # The connection phase starts work asynchronously across many deployments.
+    # Wait until warning production has quiesced after the activation barrier.
+    # JVM/local images can stagger first attempts longer than musl beta images,
+    # so require a longer stable window before asserting suppression. Repeated
+    # warnings prevent this condition and time out, which is the failure this
+    # assertion is intended to detect.
+    local stable_needed=5
     while (( SECONDS < deadline )); do
         count="$(agent_log_count "$warning_pattern" "$temp_dir/$label-agent.log")"
         if (( count > baseline )); then
             if [[ "$count" == "$stable_count" ]]; then
-                if (( SECONDS - stable_since >= 3 )); then
+                if (( SECONDS - stable_since >= stable_needed )); then
                     break
                 fi
             else
@@ -250,7 +252,7 @@ assert_warning_suppressed() {
         return 1
     fi
 
-    sleep 2
+    sleep 3
     local later_count
     later_count="$(agent_log_count "$warning_pattern" "$temp_dir/$label-agent-later.log")"
     if (( later_count != stable_count )); then
