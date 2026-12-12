@@ -118,9 +118,10 @@ docker compose -p "$project_name" -f "$compose_file" up -d --remove-orphans >/de
 
 wait_for_file "$temp_dir/state/config-requests.ndjson"
 
+# Prefer curl (present on GraalVM/ol9 JVM images); fall back to busybox wget for
+# older musl agent images that ship busybox instead of curl.
 docker compose -p "$project_name" -f "$compose_file" exec -T agent \
-    /bin/busybox wget -qO- http://127.0.0.1:8081/emit \
-    >/dev/null
+    sh -c 'if command -v curl >/dev/null 2>&1; then curl -sf http://127.0.0.1:8081/emit >/dev/null; elif [ -x /bin/busybox ]; then /bin/busybox wget -qO- http://127.0.0.1:8081/emit >/dev/null; else wget -qO- http://127.0.0.1:8081/emit >/dev/null; fi'
 
 wait_for_file "$temp_dir/state/complete.txt"
 assert_exact_outputs
