@@ -1,0 +1,56 @@
+{
+  "comment": "Read-only Prometheus text exposer for on-prem OMAD metric-store fragments. GET /_metrics lists fragments, calls metric-store listWindow and decodeFragment, and returns the latest sample per series.",
+  "defaultStepProperties": {
+    "type": "scripted"
+  },
+  "data": {
+    "fileAccessId": "metric-store-data",
+    "storeAccessId": "metric-store-read",
+    "listWindowStepId": "list-window",
+    "decodeStepId": "decode-fragment",
+    "metricsRoot": "metrics"
+  },
+  "workflows": [
+    {
+      "name": "omad-metrics-exposer",
+      "steps": [
+        {
+          "stepId": "cors",
+          "comment": "Browser preflight for omad-ui polling.",
+          "trigger": {
+            "http": {
+              "server": "omad-metrics-exposer-http",
+              "method": "OPTIONS",
+              "path": ".*"
+            }
+          },
+          "resultsProcessor": {
+            "processors": [
+              { "resource": "/httpserver/clear-headers.js" },
+              { "resource": "/general/standard-clear-body.js" },
+              { "resource": "/httpserver/response-set-cors.js" },
+              { "script": "context.setHeader(\"Access-Control-Allow-Methods\", \"GET, OPTIONS\"); context.setHeader(\"Access-Control-Allow-Headers\", \"Accept\"); context.setProperty(\"status_code\", \"200\");" }
+            ]
+          }
+        },
+        {
+          "stepId": "expose-metrics",
+          "comment": "GET /_metrics. Read-only: no metric-store writes.",
+          "trigger": {
+            "http": {
+              "server": "omad-metrics-exposer-http",
+              "method": "GET",
+              "path": "/_metrics"
+            }
+          },
+          "resultsProcessor": {
+            "processors": [
+              { "resource": "/httpserver/clear-headers.js" },
+              { "resource": "/apps/opscotch-omad-metrics-exposer/expose-metrics.js" }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
