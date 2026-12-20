@@ -1,25 +1,22 @@
 {
-  "comment": "Read-only Prometheus text exposer for on-prem OMAD metric-store fragments. GET /_metrics lists fragments, calls metric-store listWindow and decodeFragment, and returns the latest sample per series.",
+  "comment": "Generic Prometheus text exporter. GET /_metrics asks a configured sample source for samples and renders Prometheus exposition. The source owns how samples are collected.",
   "defaultStepProperties": {
     "type": "scripted"
   },
   "data": {
-    "fileAccessId": "metric-store-data",
-    "storeAccessId": "metric-store-read",
-    "listWindowStepId": "list-window",
-    "decodeStepId": "decode-fragment",
-    "metricsRoot": "metrics"
+    "sourceAccessId": "sample-source",
+    "sourceStepId": "latest-samples"
   },
   "workflows": [
     {
-      "name": "omad-metrics-exposer",
+      "name": "prometheus-exporter",
       "steps": [
         {
           "stepId": "cors",
-          "comment": "Browser preflight for omad-ui polling.",
+          "comment": "Browser preflight for a metrics poll.",
           "trigger": {
             "http": {
-              "server": "omad-metrics-exposer-http",
+              "server": "prometheus-exporter-http",
               "method": "OPTIONS",
               "path": ".*"
             }
@@ -35,10 +32,10 @@
         },
         {
           "stepId": "expose-metrics",
-          "comment": "GET /_metrics. Read-only: no metric-store writes.",
+          "comment": "GET /_metrics. Renders whatever samples the configured source returns.",
           "trigger": {
             "http": {
-              "server": "omad-metrics-exposer-http",
+              "server": "prometheus-exporter-http",
               "method": "GET",
               "path": "/_metrics"
             }
@@ -46,7 +43,7 @@
           "resultsProcessor": {
             "processors": [
               { "resource": "/httpserver/clear-headers.js" },
-              { "resource": "/apps/opscotch-omad-metrics-exposer/expose-metrics.js" }
+              { "resource": "/apps/opscotch-prometheus-exporter/expose-metrics.js" }
             ]
           }
         }

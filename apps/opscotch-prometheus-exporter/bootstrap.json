@@ -1,0 +1,27 @@
+[
+  {
+    "deploymentId": "prometheus-exporter",
+    "remoteConfiguration": "workflow.json",
+    "startupPriority": 25,
+    "data": {
+      "app": "prometheus-exporter",
+      "role": "prometheus-exporter",
+      "sourceAccessId": "sample-source",
+      "sourceStepId": "latest-samples"
+    },
+    "allowHttpServerAccess": [
+      {
+        "id": "prometheus-exporter-http",
+        "port": 9101,
+        "bindAddress": "127.0.0.1"
+      }
+    ],
+    "allowDeploymentAccess": [
+      {
+        "id": "sample-source",
+        "deploymentId": "sample-source",
+        "access": "call"
+      }
+    ]
+  }
+]
