@@ -264,11 +264,8 @@ doc
         var rawValue = pathGet(doc, rule.valueFrom);
         var value = typeof rawValue === "number" ? rawValue : Number(rawValue);
         if (!isFinite(value)) {
-          if (explain) {
-            hits.push({ interestId: rule.id, matched: true, skipped: "non_finite_value", valueFrom: rule.valueFrom });
-            continue;
-          }
-          fail("interest " + rule.id + " valueFrom did not yield a finite number: " + rule.valueFrom);
+          hits.push({ interestId: rule.id, matched: true, skipped: "non_finite_value", valueFrom: rule.valueFrom });
+          continue;
         }
         if (rule.scale != null) {
           var scale = Number(rule.scale);
@@ -278,7 +275,10 @@ doc
         // Avoid binary float noise from common Beat 0–1 norms * scale.
         value = Math.round(value * 1e12) / 1e12;
 
-        var metricName = renderTemplate(rule.metricName, doc);
+        var metricName = renderTemplate(rule.metricName, doc).replace(/[^A-Za-z0-9_.:-]/g, "_");
+        if (!/^[A-Za-z][A-Za-z0-9_.:-]{0,255}$/.test(metricName)) {
+          fail("interest " + rule.id + " metricName is not storable: " + metricName);
+        }
         var observation = {
           timestampMs: timestampMs,
           metricName: metricName,

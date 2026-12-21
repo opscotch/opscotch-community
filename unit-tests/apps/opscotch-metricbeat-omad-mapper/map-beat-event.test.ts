@@ -118,9 +118,28 @@ describe('metricbeat-omad-mapper map-beat-event', () => {
       doc: fsDoc,
     });
     expect(result.matched).toBe(true);
-    expect(result.batch.observations[0].metricName).toBe('disk.used_pct./var');
+    expect(result.batch.observations[0].metricName).toBe('disk.used_pct._var');
     expect(result.batch.observations[0].metadata.mount).toBe('/var');
     expect(result.batch.observations[0].value).toBe(72.5);
+  });
+
+  it('skips a matched filesystem doc whose used percentage is missing', async () => {
+    const { result } = await runMap({
+      source: 'elasticbeat-receiver',
+      receivedAt: 1733380000000,
+      opType: 'index',
+      id: 'fs-missing',
+      doc: {
+        '@timestamp': '2026-12-05T04:00:00.000Z',
+        host: { name: 'web-1' },
+        event: { module: 'system', dataset: 'system.filesystem' },
+        system: { filesystem: { mount_point: '/run/docker/netns/default' } },
+      },
+    });
+    expect(result.ok).toBe(true);
+    expect(result.matched).toBe(false);
+    expect(result.dropped).toBe(true);
+    expect(result.hits[0]).toMatchObject({ interestId: 'system.filesystem.used', skipped: 'non_finite_value' });
   });
 
   it('drops unmatched docs when dropUnmatched is true', async () => {
