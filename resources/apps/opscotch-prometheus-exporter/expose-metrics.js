@@ -89,7 +89,8 @@ doc
       context.setHeader("Content-Type", "text/plain; version=0.0.4; charset=utf-8");
       context.setHeader("Access-Control-Allow-Origin", "*");
       context.setHeader("Access-Control-Allow-Methods", "GET, OPTIONS");
-      context.setHeader("Access-Control-Allow-Headers", "Accept");
+      context.setHeader("Access-Control-Allow-Headers", "*");
+      context.setHeader("Access-Control-Allow-Private-Network", "true");
       context.setProperty("status_code", "200");
       context.setBody(body);
     }

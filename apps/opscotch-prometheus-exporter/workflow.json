@@ -26,7 +26,7 @@
               { "resource": "/httpserver/clear-headers.js" },
               { "resource": "/general/standard-clear-body.js" },
               { "resource": "/httpserver/response-set-cors.js" },
-              { "script": "context.setHeader(\"Access-Control-Allow-Methods\", \"GET, OPTIONS\"); context.setHeader(\"Access-Control-Allow-Headers\", \"Accept\"); context.setProperty(\"status_code\", \"200\");" }
+              { "script": "context.setHeader(\"Access-Control-Allow-Methods\", \"GET, OPTIONS\"); context.setHeader(\"Access-Control-Allow-Headers\", \"*\"); context.setHeader(\"Access-Control-Allow-Private-Network\", \"true\"); context.setHeader(\"Access-Control-Max-Age\", \"600\"); context.setProperty(\"status_code\", \"204\");" }
             ]
           }
         },
