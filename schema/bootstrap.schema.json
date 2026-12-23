@@ -84,12 +84,22 @@
           "description": "When using a URL remoteConfiguration, sets the HTTP timeout in milliseconds. When frequency > 0, this value must be less than frequency.",
           "type": "number"
         },
+        "packageHttpMaxHeaderSize": {
+          "description": "Maximum HTTP response header size in bytes for package and remote-configuration fetches (shared internal HTTP client). When multiple bootstrap records set this, the highest value is used. Defaults to 65536 when unset.",
+          "type": "integer",
+          "minimum": 8192,
+          "default": 65536
+        },
         "frequency": {
           "description": "Sets how often configuration updates are checked in milliseconds. For URL remoteConfiguration this is HTTP polling. For file remoteConfiguration this controls whether update watching is enabled. Set to 0 to disable all updates after startup (load once only).",
           "type": "number"
         },
         "deferLoading": {
-          "description": "When true, each step initializes only trigger wiring at startup and defers full step setup until first execution.",
+          "description": "When true, the package activates at startup and each step initializes only trigger wiring; full step execution-resource setup is deferred until first execution. Use deferLoadingUntilCalled to keep the package closed until first cross-deployment call.",
+          "$ref": "#/$defs/stringBoolean"
+        },
+        "deferLoadingUntilCalled": {
+          "description": "When true, omit this deployment from eager startup activation: do not open or validate the package until the first cross-deployment call. Own triggers cannot wake the deployment. Prefer deferLoading when triggers must arm at startup.",
           "$ref": "#/$defs/stringBoolean"
         },
         "startupPriority": {
@@ -122,6 +132,12 @@
               "description": "Sets how long to wait in milliseconds for active workflow runs to finish during agent shutdown before the shared HTTP client is closed and in-flight HTTP calls are cancelled.",
               "type": "number",
               "default": 60000
+            },
+            "httpMaxHeaderSize": {
+              "description": "Maximum HTTP response header size in bytes for general workflow HTTP calls (shared workflow HTTP client). When multiple bootstrap records set this, the highest value is used. Defaults to 65536 when unset. Package and remote-configuration fetches use packageHttpMaxHeaderSize instead.",
+              "type": "integer",
+              "minimum": 8192,
+              "default": 65536
             },
             "maxTimerConcurrency": {
               "description": "Sets the maximum number of active executions allowed from one workflow timer. Null uses no per-timer limit.",
@@ -185,9 +201,13 @@
       },
       "unevaluatedProperties": false
     },
-    "licensing" : {
-      "type" : "object",
-      "properties": {
+        "licensing" : {
+          "type" : "object",
+          "properties": {
+        "reportHost" : {
+          "description": "Full phone-home POST URL (including any path suffix). Defaults to https://licensing.opscotch.co/report. The agent posts to this URL as-is; it does not append /report.",
+          "type": "string"
+        },
         "licenseHost" : {
           "description": "Host to use for obtaining a license",
           "type": "string"
@@ -441,7 +461,7 @@
       "required": [],
       "properties": {
         "enableLocalLogging": {
-          "description": "Enable or disables logging of errors and information to the agent standard out",
+          "description": "Enables local error and information logging to the agent standard out; this does not control remote log shipping or category thresholds",
           "$ref": "#/$defs/stringBoolean"
         },
         "metrics": {
@@ -449,7 +469,7 @@
           "$ref": "#/$defs/output"
         },
         "logs": {
-          "description": "Defines how error logs are sent to a remote system",
+          "description": "Configures remote error-log shipping and optional per-category log thresholds; enabled controls only remote shipping",
           "$ref": "#/$defs/output"
         },
         "redactionPatterns": {
@@ -467,39 +487,15 @@
       "description": "Configuration for how to send data to a remote system",
       "type": "object",
       "if" : {
-        "oneOf" : [
-          {
-            "properties" : {
-              "enabled" : {
-                "const" : false
-              }
-            }
-          },
-          {
-            "properties" : {
-              "enabled" : {
-                "const" : "false"
-              }
-            }
+        "required": ["enabled"],
+        "properties": {
+          "enabled": {
+            "enum": [true, "true"]
           }
-        ]
+        }
       },
       "then" : {
-      },
-      "else" : {
-        "if": {
-          "properties": {
-            "type": {
-              "const": "otel"
-            }
-          }
-        },
-        "then": {
-          "required": ["routingToken", "outputUrl"]
-        },
-        "else": {
-          "required": ["routingToken", "outputUrl"]
-        }
+        "required": ["routingToken", "outputUrl"]
       },
       "properties": {
         "id": {
@@ -507,8 +503,14 @@
           "type": "string"
         },
         "enabled": {
-          "description": "Enables or disables the sending of data",
+          "description": "Enables or disables sending data to the remote system; defaults to false when absent",
           "$ref": "#/$defs/stringBoolean"
+        },
+        "intervalMs": {
+          "description": "Interval in milliseconds between buffered output send attempts",
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 60000
         },
         "type": {
           "description": "The output type. When set to 'otel', an OTEL sender is used",
@@ -529,10 +531,6 @@
                   "description": "OTLP protocol (grpc or http)",
                   "type": "string"
                 },
-                "intervalMs": {
-                  "description": "Metric export interval in milliseconds",
-                  "type": "number"
-                },
                 "timeoutMs": {
                   "description": "Exporter timeout in milliseconds",
                   "type": "number"
@@ -552,6 +550,17 @@
             "type": "object"
           }
         },
+        "dimensionMap": {
+          "description": "Default dimensions added to every metric emitted through this output",
+          "type": "object",
+          "propertyNames": {
+            "pattern": ".*\\S.*"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "pattern": ".*\\S.*"
+          }
+        },
         "routingToken": {
           "description": "A Service Provider defined value that must be unique per deployed agent",
           "type": "string"
@@ -567,9 +576,24 @@
         "persistenceRoot": {
           "description": "Sets the persistence root for the output queue storage",
           "type": "string"
+        },
+        "levels": {
+          "description": "Application log thresholds by special logger category, applied before local, remote, and OpenTelemetry observers independently of remote shipping",
+          "type": "object",
+          "properties": {
+            "audit": { "$ref": "#/$defs/logginglevel" },
+            "diagnostic": { "$ref": "#/$defs/logginglevel" },
+            "public": { "$ref": "#/$defs/logginglevel" },
+            "flow": { "$ref": "#/$defs/logginglevel" }
+          },
+          "unevaluatedProperties": false
         }
       },
       "unevaluatedProperties": false
+    },
+    "logginglevel": {
+      "type": "string",
+      "enum": ["DEBUG", "INFO", "WARN", "ERROR", "OFF"]
     },
     "filePermitter" : {
       "title": "opscotch File Permitter",
