@@ -1,0 +1,19 @@
+{
+    "workflows": [
+        {
+            "name": "startup orchestrator",
+            "steps": [
+                {
+                    "stepId": "run-startup-plan",
+                    "type": "scripted",
+                    "trigger": {
+                        "runOnce": true
+                    },
+                    "resultsProcessor": {
+                        "resource": "/apps/startup-orchestrator/execute-startup-plan.js"
+                    }
+                }
+            ]
+        }
+    ]
+}
