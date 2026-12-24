@@ -1,0 +1,31 @@
+[
+    {
+        "deploymentId": "startup-orchestrator",
+        "remoteConfiguration": "workflow.json",
+        "startupPriority": 100,
+        "allowDeploymentAccess": [
+            {
+                "id": "participant-a",
+                "deploymentId": "participant-a",
+                "access": "call"
+            },
+            {
+                "id": "participant-b",
+                "deploymentId": "participant-b",
+                "access": "call"
+            }
+        ],
+        "data": {
+            "startupPlan": [
+                {
+                    "deploymentAccessId": "participant-a",
+                    "stepId": "register-capabilities"
+                },
+                {
+                    "deploymentAccessId": "participant-b",
+                    "stepId": "activate-runtime"
+                }
+            ]
+        }
+    }
+]
