@@ -54,6 +54,64 @@ describe('apps/http-app-proxy select-route-urlgenerator', () => {
     await suite.run('resource', { context });
 
     expect(context.getProperty('proxy_request_content_type')).toBe('text/plain');
+    expect(JSON.parse(context.getProperty('proxy_forward_request_headers') || '{}')).toEqual({
+      'content-type': ['text/plain'],
+    });
+  });
+
+  it('captures allowed request headers case-insensitively and keeps every value', async () => {
+    const context = createJavascriptContext({
+      data: {
+        routes,
+        allowedRequestHeaders: ['Authorization', 'Accept', 'Cookie', 'Connection'],
+      },
+      body: JSON.stringify({
+        method: 'GET',
+        path: '/alpha/headers',
+        query: '',
+        body: '',
+        headers: {
+          authorization: 'Bearer wrapper',
+        },
+      }),
+      headers: {
+        authorization: 'Bearer client',
+        accept: ['application/json', 'text/plain'],
+        cookie: 'session=abc',
+        connection: 'keep-alive',
+        'x-trace': 'nope',
+      },
+    });
+
+    await suite.run('resource', { context });
+
+    expect(JSON.parse(context.getProperty('proxy_forward_request_headers') || '{}')).toEqual({
+      authorization: ['Bearer client'],
+      accept: ['application/json', 'text/plain'],
+      cookie: ['session=abc'],
+    });
+  });
+
+  it('does not forward unlisted request headers when the allowlist is omitted', async () => {
+    const context = createJavascriptContext({
+      data: { routes },
+      body: JSON.stringify({
+        method: 'GET',
+        path: '/alpha/headers',
+        query: '',
+        body: '',
+      }),
+      headers: {
+        authorization: 'Bearer client',
+        'content-type': 'application/json',
+      },
+    });
+
+    await suite.run('resource', { context });
+
+    expect(JSON.parse(context.getProperty('proxy_forward_request_headers') || '{}')).toEqual({
+      'content-type': ['application/json'],
+    });
   });
 
   it('uses the longest matching prefix', async () => {

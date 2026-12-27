@@ -1,0 +1,25 @@
+{
+    "fromDirectory": "/apps/http-app-proxy/",
+    "useThisTestBootstrapFile": "test.headers.bootstrap.json",
+    "useThisTestConfigFile": "proxy-with-backends.workflow.json",
+    "testThisStep": "proxy-get",
+    "secondsToWaitForCompletion": 20,
+    "makeTheseCalls": [
+        {
+            "url": "http://localhost:18080/alpha/headers",
+            "headers": [
+                [ "Authorization", "Bearer client" ],
+                [ "Origin", "https://app.example" ],
+                [ "Accept", "application/json" ],
+                [ "X-Trace", "drop-me" ]
+            ],
+            "expectedResponse": "{\"app\":\"alpha\",\"path\":\"/headers\",\"authorization\":\"Bearer client\",\"origin\":\"https://app.example\",\"accept\":\"application/json\"}",
+            "expectedResponseCode": 200
+        },
+        {
+            "url": "http://localhost:18080/alpha/hello?x=1",
+            "expectedResponse": "{\"app\":\"alpha\",\"method\":\"GET\",\"path\":\"/hello\",\"query\":\"x=1\",\"body\":\"\"}",
+            "expectedResponseCode": 200
+        }
+    ]
+}

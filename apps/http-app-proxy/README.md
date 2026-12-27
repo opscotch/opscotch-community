@@ -22,8 +22,59 @@ Longest prefix wins. `stripPrefix` defaults to `true`. Set it to `false` when
 the backend already owns the public path.
 
 Each backend keeps its own HTTP paths, methods, authentication, and status
-codes. The proxy copies the backend status, body, and `content-type` back to
-the client.
+codes. The proxy copies the backend status and body back to the client.
+Header forwarding is controlled by bootstrap `data`.
+
+## Headers
+
+The proxy deployment `data` may list `allowedRequestHeaders` and
+`allowedResponseHeaders` beside `routes`. Names are matched
+case-insensitively, and every value of a multi-value header is kept.
+
+Allowed request headers are copied from the public client onto the
+in-process backend call. Allowed response headers are copied from the
+backend response back to the public client. Headers that are not listed
+are not forwarded.
+
+These hop-by-hop headers stay on their own hop even if they are listed:
+`connection`, `keep-alive`, `proxy-authenticate`, `proxy-authorization`,
+`te`, `trailer`, `transfer-encoding`, `upgrade`, `host`, and
+`content-length`.
+
+When a list is omitted, the proxy keeps the previous `content-type`
+behaviour: the backend `content-type` is returned to the client, and
+other request headers are not forwarded. `content-type` still reaches
+the client when the backend sets it, including when a response allowlist
+is present. Unmatched `404` and backend-unavailable `502` responses stay
+JSON from the proxy and do not copy backend headers.
+
+```json
+{
+  "routes": [
+    { "prefix": "/alpha", "hostId": "alpha", "stripPrefix": true }
+  ],
+  "allowedRequestHeaders": [
+    "accept",
+    "authorization",
+    "content-type",
+    "origin",
+    "access-control-request-method",
+    "access-control-request-headers"
+  ],
+  "allowedResponseHeaders": [
+    "content-type",
+    "cache-control",
+    "location",
+    "www-authenticate",
+    "set-cookie",
+    "access-control-allow-origin",
+    "access-control-allow-methods",
+    "access-control-allow-headers",
+    "access-control-allow-private-network",
+    "access-control-max-age"
+  ]
+}
+```
 
 ## Bootstrap
 
@@ -88,7 +139,8 @@ Binary and multipart proxying is out of scope. TLS stays outside this app.
 
 Resource unit tests live under `unit-tests/apps/http-app-proxy`.
 
-The workflow integration test is `tests/apps/http-app-proxy/proxy.test.json`.
+The workflow integration tests are `tests/apps/http-app-proxy/proxy.test.json`,
+`proxy-headers.test.json`, and `proxy-headers-omitted.test.json`.
 The test runner loads one deployment, so that harness workflow hosts the proxy,
 the unmatched receiver, and two in-process backends together. The test bootstrap
 gives those servers ports because the runner rewrites every

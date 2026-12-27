@@ -29,11 +29,32 @@ doc
         var status = context.getProperty("status_code");
         var contentType = backendContentType();
         var body = context.getBody();
+        var responseAllowlist = readAllowlist(readBootstrapData(), "allowedResponseHeaders");
+        var responseHeaders = {};
+
+        if (responseAllowlist == null) {
+            if (contentType) {
+                responseHeaders["content-type"] = [contentType];
+            }
+        } else {
+            var inboundHeaders = readJsonProperty("proxy_inbound_headers");
+            for (var i = 0; i < responseAllowlist.length; i++) {
+                var name = responseAllowlist[i];
+                if (name === "content-type") {
+                    continue;
+                }
+                var values = backendHeaderValues(name, inboundHeaders[name] || []);
+                if (values.length) {
+                    responseHeaders[name] = values;
+                }
+            }
+            if (contentType) {
+                responseHeaders["content-type"] = [contentType];
+            }
+        }
 
         context.removeAllHeaders();
-        if (contentType) {
-            context.setHeader("content-type", contentType);
-        }
+        applyHeaderMap(responseHeaders);
         context.setProperty("status_code", status == null || status === "" ? "200" : String(status));
         context.setBody(body == null ? "" : String(body));
     });

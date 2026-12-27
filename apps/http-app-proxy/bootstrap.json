@@ -15,6 +15,26 @@
                     "hostId": "beta",
                     "stripPrefix": true
                 }
+            ],
+            "allowedRequestHeaders": [
+                "accept",
+                "authorization",
+                "content-type",
+                "origin",
+                "access-control-request-method",
+                "access-control-request-headers"
+            ],
+            "allowedResponseHeaders": [
+                "content-type",
+                "cache-control",
+                "location",
+                "www-authenticate",
+                "set-cookie",
+                "access-control-allow-origin",
+                "access-control-allow-methods",
+                "access-control-allow-headers",
+                "access-control-allow-private-network",
+                "access-control-max-age"
             ]
         },
         "allowHttpServerAccess": [

@@ -1,0 +1,87 @@
+{
+    "data": {
+        "routes": [
+            {
+                "prefix": "/alpha",
+                "hostId": "alpha",
+                "stripPrefix": true
+            },
+            {
+                "prefix": "/beta",
+                "hostId": "beta",
+                "stripPrefix": true
+            }
+        ],
+        "allowedRequestHeaders": [
+            "accept",
+            "authorization",
+            "content-type",
+            "origin",
+            "access-control-request-method",
+            "access-control-request-headers"
+        ],
+        "allowedResponseHeaders": [
+            "content-type",
+            "cache-control",
+            "location",
+            "www-authenticate",
+            "set-cookie",
+            "access-control-allow-origin",
+            "access-control-allow-methods",
+            "access-control-allow-headers",
+            "access-control-allow-private-network",
+            "access-control-max-age"
+        ]
+    },
+    "allowHttpServerAccess": [
+        {
+            "id": "public",
+            "port": 18080,
+            "bindAddress": "127.0.0.1"
+        },
+        {
+            "id": "alpha-internal",
+            "port": 18081,
+            "bindAddress": "127.0.0.1"
+        },
+        {
+            "id": "beta-internal",
+            "port": 18082,
+            "bindAddress": "127.0.0.1"
+        },
+        {
+            "id": "unmatched",
+            "port": 18083,
+            "bindAddress": "127.0.0.1"
+        }
+    ],
+    "allowExternalHostAccess": [
+        {
+            "id": "unmatched",
+            "transport": "inProc",
+            "inProcServerId": "unmatched",
+            "allowList": [
+                { "method": "GET", "uriPattern": ".*" },
+                { "method": "POST", "uriPattern": ".*" }
+            ]
+        },
+        {
+            "id": "alpha",
+            "transport": "inProc",
+            "inProcServerId": "alpha-internal",
+            "allowList": [
+                { "method": "GET", "uriPattern": ".*" },
+                { "method": "POST", "uriPattern": ".*" }
+            ]
+        },
+        {
+            "id": "beta",
+            "transport": "inProc",
+            "inProcServerId": "beta-internal",
+            "allowList": [
+                { "method": "GET", "uriPattern": ".*" },
+                { "method": "POST", "uriPattern": ".*" }
+            ]
+        }
+    ]
+}
