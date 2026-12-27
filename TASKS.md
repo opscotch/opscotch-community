@@ -6,6 +6,8 @@ Add new requested work here before implementation.
 
 ## Completed
 
+- [x] Implement `http-app-proxy`: one public HTTP port that maps URL prefixes onto Opscotch apps whose HTTP receivers are internal (`inProcOnly`).
+
 - [x] Build an in-memory running metric catalogue. For every received metric, index field paths and observed values recursively (including nested fields), so metric search can filter by known fields and values. Exclude the metric value, timestamp, and `type=metric` from this index. Keep the catalogue memory-efficient for large metric volumes.
 - [x] Replace each chart's expanding “Latest metric body” section with a modal popover that displays the complete latest metric body.
 - [x] Format large chart Y-axis values using compact human-readable suffixes (for example, `1k` and `1m`).

@@ -1,0 +1,204 @@
+{
+    "comment": "Public HTTP fan-out proxy. URL prefixes map onto Opscotch apps whose HTTP receivers are internal.",
+    "workflows": [
+        {
+            "name": "health",
+            "steps": [
+                {
+                    "stepId": "health",
+                    "comment": "Proxy liveness. Longer path wins over the catch-all routes.",
+                    "trigger": {
+                        "http": {
+                            "server": "public",
+                            "path": "/_proxy/health",
+                            "method": "GET"
+                        }
+                    },
+                    "resultsProcessor": {
+                        "resource": "/apps/http-app-proxy/health.js"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "proxy",
+            "defaultStepProperties": {
+                "urlGenerator": {
+                    "resource": "/apps/http-app-proxy/select-route-urlgenerator.js"
+                },
+                "payloadGenerator": {
+                    "resource": "/apps/http-app-proxy/restore-request-payloadgenerator.js"
+                },
+                "resultsProcessor": {
+                    "resource": "/apps/http-app-proxy/passthrough-response.js"
+                },
+                "httpStatusHandling": {
+                    "300-399": {
+                        "resource": "/apps/http-app-proxy/passthrough-response.js"
+                    },
+                    "400-499": {
+                        "resource": "/apps/http-app-proxy/passthrough-response.js"
+                    },
+                    "500-599": {
+                        "resource": "/apps/http-app-proxy/passthrough-response.js"
+                    }
+                },
+                "httpConnectFailedProcessor": {
+                    "resource": "/apps/http-app-proxy/backend-unavailable.js"
+                }
+            },
+            "steps": [
+                {
+                    "stepId": "proxy-get",
+                    "trigger": {
+                        "http": {
+                            "server": "public",
+                            "path": "/.*",
+                            "method": "GET"
+                        }
+                    }
+                },
+                {
+                    "stepId": "proxy-head",
+                    "trigger": {
+                        "http": {
+                            "server": "public",
+                            "path": "/.*",
+                            "method": "HEAD"
+                        }
+                    }
+                },
+                {
+                    "stepId": "proxy-post",
+                    "trigger": {
+                        "http": {
+                            "server": "public",
+                            "path": "/.*",
+                            "method": "POST"
+                        }
+                    }
+                },
+                {
+                    "stepId": "proxy-put",
+                    "trigger": {
+                        "http": {
+                            "server": "public",
+                            "path": "/.*",
+                            "method": "PUT"
+                        }
+                    }
+                },
+                {
+                    "stepId": "proxy-delete",
+                    "trigger": {
+                        "http": {
+                            "server": "public",
+                            "path": "/.*",
+                            "method": "DELETE"
+                        }
+                    }
+                },
+                {
+                    "stepId": "proxy-options",
+                    "trigger": {
+                        "http": {
+                            "server": "public",
+                            "path": "/.*",
+                            "method": "OPTIONS"
+                        }
+                    }
+                },
+                {
+                    "stepId": "proxy-patch",
+                    "trigger": {
+                        "http": {
+                            "server": "public",
+                            "path": "/.*",
+                            "method": "PATCH"
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "unmatched",
+            "defaultStepProperties": {
+                "resultsProcessor": {
+                    "resource": "/apps/http-app-proxy/unmatched-response.js"
+                }
+            },
+            "steps": [
+                {
+                    "stepId": "unmatched-get",
+                    "trigger": {
+                        "http": {
+                            "server": "unmatched",
+                            "path": "/.*",
+                            "method": "GET"
+                        }
+                    }
+                },
+                {
+                    "stepId": "unmatched-head",
+                    "trigger": {
+                        "http": {
+                            "server": "unmatched",
+                            "path": "/.*",
+                            "method": "HEAD"
+                        }
+                    }
+                },
+                {
+                    "stepId": "unmatched-post",
+                    "trigger": {
+                        "http": {
+                            "server": "unmatched",
+                            "path": "/.*",
+                            "method": "POST"
+                        }
+                    }
+                },
+                {
+                    "stepId": "unmatched-put",
+                    "trigger": {
+                        "http": {
+                            "server": "unmatched",
+                            "path": "/.*",
+                            "method": "PUT"
+                        }
+                    }
+                },
+                {
+                    "stepId": "unmatched-delete",
+                    "trigger": {
+                        "http": {
+                            "server": "unmatched",
+                            "path": "/.*",
+                            "method": "DELETE"
+                        }
+                    }
+                },
+                {
+                    "stepId": "unmatched-options",
+                    "trigger": {
+                        "http": {
+                            "server": "unmatched",
+                            "path": "/.*",
+                            "method": "OPTIONS"
+                        }
+                    }
+                },
+                {
+                    "stepId": "unmatched-patch",
+                    "trigger": {
+                        "http": {
+                            "server": "unmatched",
+                            "path": "/.*",
+                            "method": "PATCH"
+                        }
+                    }
+                }
+            ]
+        }
+    ]
+}

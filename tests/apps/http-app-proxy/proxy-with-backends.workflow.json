@@ -1,0 +1,168 @@
+{
+    "comment": "Test harness workflow: production proxy steps plus two in-process backends on the same deployment.",
+    "workflows": [
+        {
+            "name": "health",
+            "steps": [
+                {
+                    "stepId": "health",
+                    "trigger": {
+                        "http": {
+                            "server": "public",
+                            "path": "/_proxy/health",
+                            "method": "GET"
+                        }
+                    },
+                    "resultsProcessor": {
+                        "resource": "/apps/http-app-proxy/health.js"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "proxy",
+            "defaultStepProperties": {
+                "urlGenerator": {
+                    "resource": "/apps/http-app-proxy/select-route-urlgenerator.js"
+                },
+                "payloadGenerator": {
+                    "resource": "/apps/http-app-proxy/restore-request-payloadgenerator.js"
+                },
+                "resultsProcessor": {
+                    "resource": "/apps/http-app-proxy/passthrough-response.js"
+                },
+                "httpStatusHandling": {
+                    "300-399": {
+                        "resource": "/apps/http-app-proxy/passthrough-response.js"
+                    },
+                    "400-499": {
+                        "resource": "/apps/http-app-proxy/passthrough-response.js"
+                    },
+                    "500-599": {
+                        "resource": "/apps/http-app-proxy/passthrough-response.js"
+                    }
+                },
+                "httpConnectFailedProcessor": {
+                    "resource": "/apps/http-app-proxy/backend-unavailable.js"
+                }
+            },
+            "steps": [
+                {
+                    "stepId": "proxy-get",
+                    "trigger": {
+                        "http": {
+                            "server": "public",
+                            "path": "/.*",
+                            "method": "GET"
+                        }
+                    }
+                },
+                {
+                    "stepId": "proxy-post",
+                    "trigger": {
+                        "http": {
+                            "server": "public",
+                            "path": "/.*",
+                            "method": "POST"
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "unmatched",
+            "defaultStepProperties": {
+                "resultsProcessor": {
+                    "resource": "/apps/http-app-proxy/unmatched-response.js"
+                }
+            },
+            "steps": [
+                {
+                    "stepId": "unmatched-get",
+                    "trigger": {
+                        "http": {
+                            "server": "unmatched",
+                            "path": "/.*",
+                            "method": "GET"
+                        }
+                    }
+                },
+                {
+                    "stepId": "unmatched-post",
+                    "trigger": {
+                        "http": {
+                            "server": "unmatched",
+                            "path": "/.*",
+                            "method": "POST"
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "backends",
+            "steps": [
+                {
+                    "stepId": "alpha-get",
+                    "trigger": {
+                        "http": {
+                            "server": "alpha-internal",
+                            "path": "/.*",
+                            "method": "GET"
+                        }
+                    },
+                    "resultsProcessor": {
+                        "processors": [
+                            {
+                                "resource": "/httpserver/clear-headers.js"
+                            },
+                            {
+                                "script": "var event = JSON.parse(context.getBody() || '{}'); if (event.path === '/missing') { context.setProperty('status_code', '404'); context.setHeader('content-type', 'application/json'); context.setBody(JSON.stringify({ error: 'missing', app: 'alpha' })); } else { context.setProperty('status_code', '200'); context.setHeader('content-type', 'application/json'); context.setBody(JSON.stringify({ app: 'alpha', method: event.method, path: event.path, query: event.query || '', body: event.body || '' })); }"
+                            }
+                        ]
+                    }
+                },
+                {
+                    "stepId": "alpha-post",
+                    "trigger": {
+                        "http": {
+                            "server": "alpha-internal",
+                            "path": "/.*",
+                            "method": "POST"
+                        }
+                    },
+                    "resultsProcessor": {
+                        "processors": [
+                            {
+                                "resource": "/httpserver/clear-headers.js"
+                            },
+                            {
+                                "script": "var event = JSON.parse(context.getBody() || '{}'); context.setProperty('status_code', '201'); context.setHeader('content-type', 'application/json'); context.setBody(JSON.stringify({ app: 'alpha', method: event.method, path: event.path, query: event.query || '', body: event.body || '' }));"
+                            }
+                        ]
+                    }
+                },
+                {
+                    "stepId": "beta-get",
+                    "trigger": {
+                        "http": {
+                            "server": "beta-internal",
+                            "path": "/.*",
+                            "method": "GET"
+                        }
+                    },
+                    "resultsProcessor": {
+                        "processors": [
+                            {
+                                "resource": "/httpserver/clear-headers.js"
+                            },
+                            {
+                                "script": "var event = JSON.parse(context.getBody() || '{}'); context.setProperty('status_code', '200'); context.setHeader('content-type', 'application/json'); context.setBody(JSON.stringify({ app: 'beta', method: event.method, path: event.path, query: event.query || '', body: event.body || '' }));"
+                            }
+                        ]
+                    }
+                }
+            ]
+        }
+    ]
+}

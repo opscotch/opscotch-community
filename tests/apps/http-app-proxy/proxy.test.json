@@ -1,0 +1,41 @@
+{
+    "fromDirectory": "/apps/http-app-proxy/",
+    "useThisTestBootstrapFile": "test.bootstrap.json",
+    "useThisTestConfigFile": "proxy-with-backends.workflow.json",
+    "testThisStep": "proxy-get",
+    "secondsToWaitForCompletion": 20,
+    "makeTheseCalls": [
+        {
+            "url": "http://localhost:18080/_proxy/health",
+            "expectedResponse": "{\"status\":\"ok\"}",
+            "expectedResponseCode": 200
+        },
+        {
+            "url": "http://localhost:18080/alpha/hello?x=1",
+            "expectedResponse": "{\"app\":\"alpha\",\"method\":\"GET\",\"path\":\"/hello\",\"query\":\"x=1\",\"body\":\"\"}",
+            "expectedResponseCode": 200
+        },
+        {
+            "url": "http://localhost:18080/beta/status",
+            "expectedResponse": "{\"app\":\"beta\",\"method\":\"GET\",\"path\":\"/status\",\"query\":\"\",\"body\":\"\"}",
+            "expectedResponseCode": 200
+        },
+        {
+            "url": "http://localhost:18080/alpha/submit",
+            "method": "POST",
+            "body": "payload-1",
+            "expectedResponse": "{\"app\":\"alpha\",\"method\":\"POST\",\"path\":\"/submit\",\"query\":\"\",\"body\":\"payload-1\"}",
+            "expectedResponseCode": 201
+        },
+        {
+            "url": "http://localhost:18080/alpha/missing",
+            "expectedResponse": "{\"error\":\"missing\",\"app\":\"alpha\"}",
+            "expectedResponseCode": 404
+        },
+        {
+            "url": "http://localhost:18080/unknown",
+            "expectedResponse": "{\"error\":\"no route\",\"path\":\"/unknown\"}",
+            "expectedResponseCode": 404
+        }
+    ]
+}
