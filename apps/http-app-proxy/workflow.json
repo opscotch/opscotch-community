@@ -1,11 +1,8 @@
 {
     "comment": "Public HTTP fan-out proxy. URL prefixes map onto Opscotch apps whose HTTP receivers are internal.",
-    "defaultStepProperties": {
-        "type": "scripted"
-    },
     "workflows": [
         {
-            "name": "http app proxy",
+            "name": "health",
             "steps": [
                 {
                     "stepId": "health",
@@ -20,7 +17,37 @@
                     "resultsProcessor": {
                         "resource": "/apps/http-app-proxy/health.js"
                     }
+                }
+            ]
+        },
+        {
+            "name": "proxy",
+            "defaultStepProperties": {
+                "urlGenerator": {
+                    "resource": "/apps/http-app-proxy/select-route-urlgenerator.js"
                 },
+                "payloadGenerator": {
+                    "resource": "/apps/http-app-proxy/restore-request-payloadgenerator.js"
+                },
+                "resultsProcessor": {
+                    "resource": "/apps/http-app-proxy/passthrough-response.js"
+                },
+                "httpStatusHandling": {
+                    "300-399": {
+                        "resource": "/apps/http-app-proxy/passthrough-response.js"
+                    },
+                    "400-499": {
+                        "resource": "/apps/http-app-proxy/passthrough-response.js"
+                    },
+                    "500-599": {
+                        "resource": "/apps/http-app-proxy/passthrough-response.js"
+                    }
+                },
+                "httpConnectFailedProcessor": {
+                    "resource": "/apps/http-app-proxy/backend-unavailable.js"
+                }
+            },
+            "steps": [
                 {
                     "stepId": "proxy-get",
                     "trigger": {
@@ -29,29 +56,6 @@
                             "path": "/.*",
                             "method": "GET"
                         }
-                    },
-                    "urlGenerator": {
-                        "resource": "/apps/http-app-proxy/select-route-urlgenerator.js"
-                    },
-                    "payloadGenerator": {
-                        "resource": "/apps/http-app-proxy/restore-request-payloadgenerator.js"
-                    },
-                    "resultsProcessor": {
-                        "resource": "/apps/http-app-proxy/passthrough-response.js"
-                    },
-                    "httpStatusHandling": {
-                        "300-399": {
-                            "resource": "/apps/http-app-proxy/passthrough-response.js"
-                        },
-                        "400-499": {
-                            "resource": "/apps/http-app-proxy/passthrough-response.js"
-                        },
-                        "500-599": {
-                            "resource": "/apps/http-app-proxy/passthrough-response.js"
-                        }
-                    },
-                    "httpConnectFailedProcessor": {
-                        "resource": "/apps/http-app-proxy/backend-unavailable.js"
                     }
                 },
                 {
@@ -62,29 +66,6 @@
                             "path": "/.*",
                             "method": "HEAD"
                         }
-                    },
-                    "urlGenerator": {
-                        "resource": "/apps/http-app-proxy/select-route-urlgenerator.js"
-                    },
-                    "payloadGenerator": {
-                        "resource": "/apps/http-app-proxy/restore-request-payloadgenerator.js"
-                    },
-                    "resultsProcessor": {
-                        "resource": "/apps/http-app-proxy/passthrough-response.js"
-                    },
-                    "httpStatusHandling": {
-                        "300-399": {
-                            "resource": "/apps/http-app-proxy/passthrough-response.js"
-                        },
-                        "400-499": {
-                            "resource": "/apps/http-app-proxy/passthrough-response.js"
-                        },
-                        "500-599": {
-                            "resource": "/apps/http-app-proxy/passthrough-response.js"
-                        }
-                    },
-                    "httpConnectFailedProcessor": {
-                        "resource": "/apps/http-app-proxy/backend-unavailable.js"
                     }
                 },
                 {
@@ -95,29 +76,6 @@
                             "path": "/.*",
                             "method": "POST"
                         }
-                    },
-                    "urlGenerator": {
-                        "resource": "/apps/http-app-proxy/select-route-urlgenerator.js"
-                    },
-                    "payloadGenerator": {
-                        "resource": "/apps/http-app-proxy/restore-request-payloadgenerator.js"
-                    },
-                    "resultsProcessor": {
-                        "resource": "/apps/http-app-proxy/passthrough-response.js"
-                    },
-                    "httpStatusHandling": {
-                        "300-399": {
-                            "resource": "/apps/http-app-proxy/passthrough-response.js"
-                        },
-                        "400-499": {
-                            "resource": "/apps/http-app-proxy/passthrough-response.js"
-                        },
-                        "500-599": {
-                            "resource": "/apps/http-app-proxy/passthrough-response.js"
-                        }
-                    },
-                    "httpConnectFailedProcessor": {
-                        "resource": "/apps/http-app-proxy/backend-unavailable.js"
                     }
                 },
                 {
@@ -128,29 +86,6 @@
                             "path": "/.*",
                             "method": "PUT"
                         }
-                    },
-                    "urlGenerator": {
-                        "resource": "/apps/http-app-proxy/select-route-urlgenerator.js"
-                    },
-                    "payloadGenerator": {
-                        "resource": "/apps/http-app-proxy/restore-request-payloadgenerator.js"
-                    },
-                    "resultsProcessor": {
-                        "resource": "/apps/http-app-proxy/passthrough-response.js"
-                    },
-                    "httpStatusHandling": {
-                        "300-399": {
-                            "resource": "/apps/http-app-proxy/passthrough-response.js"
-                        },
-                        "400-499": {
-                            "resource": "/apps/http-app-proxy/passthrough-response.js"
-                        },
-                        "500-599": {
-                            "resource": "/apps/http-app-proxy/passthrough-response.js"
-                        }
-                    },
-                    "httpConnectFailedProcessor": {
-                        "resource": "/apps/http-app-proxy/backend-unavailable.js"
                     }
                 },
                 {
@@ -161,29 +96,6 @@
                             "path": "/.*",
                             "method": "DELETE"
                         }
-                    },
-                    "urlGenerator": {
-                        "resource": "/apps/http-app-proxy/select-route-urlgenerator.js"
-                    },
-                    "payloadGenerator": {
-                        "resource": "/apps/http-app-proxy/restore-request-payloadgenerator.js"
-                    },
-                    "resultsProcessor": {
-                        "resource": "/apps/http-app-proxy/passthrough-response.js"
-                    },
-                    "httpStatusHandling": {
-                        "300-399": {
-                            "resource": "/apps/http-app-proxy/passthrough-response.js"
-                        },
-                        "400-499": {
-                            "resource": "/apps/http-app-proxy/passthrough-response.js"
-                        },
-                        "500-599": {
-                            "resource": "/apps/http-app-proxy/passthrough-response.js"
-                        }
-                    },
-                    "httpConnectFailedProcessor": {
-                        "resource": "/apps/http-app-proxy/backend-unavailable.js"
                     }
                 },
                 {
@@ -194,29 +106,6 @@
                             "path": "/.*",
                             "method": "OPTIONS"
                         }
-                    },
-                    "urlGenerator": {
-                        "resource": "/apps/http-app-proxy/select-route-urlgenerator.js"
-                    },
-                    "payloadGenerator": {
-                        "resource": "/apps/http-app-proxy/restore-request-payloadgenerator.js"
-                    },
-                    "resultsProcessor": {
-                        "resource": "/apps/http-app-proxy/passthrough-response.js"
-                    },
-                    "httpStatusHandling": {
-                        "300-399": {
-                            "resource": "/apps/http-app-proxy/passthrough-response.js"
-                        },
-                        "400-499": {
-                            "resource": "/apps/http-app-proxy/passthrough-response.js"
-                        },
-                        "500-599": {
-                            "resource": "/apps/http-app-proxy/passthrough-response.js"
-                        }
-                    },
-                    "httpConnectFailedProcessor": {
-                        "resource": "/apps/http-app-proxy/backend-unavailable.js"
                     }
                 },
                 {
@@ -227,31 +116,18 @@
                             "path": "/.*",
                             "method": "PATCH"
                         }
-                    },
-                    "urlGenerator": {
-                        "resource": "/apps/http-app-proxy/select-route-urlgenerator.js"
-                    },
-                    "payloadGenerator": {
-                        "resource": "/apps/http-app-proxy/restore-request-payloadgenerator.js"
-                    },
-                    "resultsProcessor": {
-                        "resource": "/apps/http-app-proxy/passthrough-response.js"
-                    },
-                    "httpStatusHandling": {
-                        "300-399": {
-                            "resource": "/apps/http-app-proxy/passthrough-response.js"
-                        },
-                        "400-499": {
-                            "resource": "/apps/http-app-proxy/passthrough-response.js"
-                        },
-                        "500-599": {
-                            "resource": "/apps/http-app-proxy/passthrough-response.js"
-                        }
-                    },
-                    "httpConnectFailedProcessor": {
-                        "resource": "/apps/http-app-proxy/backend-unavailable.js"
                     }
-                },
+                }
+            ]
+        },
+        {
+            "name": "unmatched",
+            "defaultStepProperties": {
+                "resultsProcessor": {
+                    "resource": "/apps/http-app-proxy/unmatched-response.js"
+                }
+            },
+            "steps": [
                 {
                     "stepId": "unmatched-get",
                     "trigger": {
@@ -260,9 +136,6 @@
                             "path": "/.*",
                             "method": "GET"
                         }
-                    },
-                    "resultsProcessor": {
-                        "resource": "/apps/http-app-proxy/unmatched-response.js"
                     }
                 },
                 {
@@ -273,9 +146,6 @@
                             "path": "/.*",
                             "method": "HEAD"
                         }
-                    },
-                    "resultsProcessor": {
-                        "resource": "/apps/http-app-proxy/unmatched-response.js"
                     }
                 },
                 {
@@ -286,9 +156,6 @@
                             "path": "/.*",
                             "method": "POST"
                         }
-                    },
-                    "resultsProcessor": {
-                        "resource": "/apps/http-app-proxy/unmatched-response.js"
                     }
                 },
                 {
@@ -299,9 +166,6 @@
                             "path": "/.*",
                             "method": "PUT"
                         }
-                    },
-                    "resultsProcessor": {
-                        "resource": "/apps/http-app-proxy/unmatched-response.js"
                     }
                 },
                 {
@@ -312,9 +176,6 @@
                             "path": "/.*",
                             "method": "DELETE"
                         }
-                    },
-                    "resultsProcessor": {
-                        "resource": "/apps/http-app-proxy/unmatched-response.js"
                     }
                 },
                 {
@@ -325,9 +186,6 @@
                             "path": "/.*",
                             "method": "OPTIONS"
                         }
-                    },
-                    "resultsProcessor": {
-                        "resource": "/apps/http-app-proxy/unmatched-response.js"
                     }
                 },
                 {
@@ -338,9 +196,6 @@
                             "path": "/.*",
                             "method": "PATCH"
                         }
-                    },
-                    "resultsProcessor": {
-                        "resource": "/apps/http-app-proxy/unmatched-response.js"
                     }
                 }
             ]

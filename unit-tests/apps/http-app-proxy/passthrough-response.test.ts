@@ -2,9 +2,11 @@ import path from 'node:path';
 import { createJavascriptContext, createResourceSuite } from '@opscotch/resource-testkit';
 import { describe, expect, it } from 'vitest';
 
-const resource = path.resolve(import.meta.dirname, '../../../resources/apps/http-app-proxy/passthrough-response.js');
+const resourcesRoot = path.resolve(import.meta.dirname, '../../../resources');
+const resource = path.resolve(resourcesRoot, 'apps/http-app-proxy/passthrough-response.js');
 
 const suite = createResourceSuite({
+  resourceDirs: [resourcesRoot],
   resources: [{ id: 'resource', resource }],
 });
 

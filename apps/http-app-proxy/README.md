@@ -36,6 +36,9 @@ the client.
 Give backend deployments a lower `startupPriority` than the proxy. Adding a
 backend is a bootstrap change and needs an agent restart.
 
+Unpackaged runs need `RESOURCE_DIR` to include community `resources`. The proxy
+resources share `headerValues` through `@opscotch-include`.
+
 Each backend needs:
 
 ```json

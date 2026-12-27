@@ -1,3 +1,5 @@
+// @opscotch-include "apps/http-app-proxy/libs/header-values.js"
+
 doc
     .description("Match the inbound HTTP path to a configured backend host and prepare the outbound in-process URL.")
     .inSchema({
@@ -79,26 +81,6 @@ doc
                 };
                 break;
             }
-        }
-
-        function headerValues(name) {
-            var raw = context.getHeader(name);
-            if (raw == null || raw === "") {
-                return [];
-            }
-            if (Array.isArray(raw)) {
-                return raw.map(function (value) { return String(value); });
-            }
-            var text = String(raw);
-            try {
-                var parsed = JSON.parse(text);
-                if (Array.isArray(parsed)) {
-                    return parsed.map(function (value) { return String(value); });
-                }
-            } catch (e) {
-                // The runtime returns a JSON array string; the unit-test shim may return a plain header value.
-            }
-            return [text];
         }
 
         var inboundContentTypes = headerValues("content-type");

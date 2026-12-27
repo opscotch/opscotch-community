@@ -1,26 +1,8 @@
+// @opscotch-include "apps/http-app-proxy/libs/header-values.js"
+
 doc
     .description("Return the backend status and body to the original HTTP client, or a proxy error when no route matched.")
     .run(() => {
-        function headerValues(name) {
-            var raw = context.getHeader(name);
-            if (raw == null || raw === "") {
-                return [];
-            }
-            if (Array.isArray(raw)) {
-                return raw.map(function (value) { return String(value); });
-            }
-            var text = String(raw);
-            try {
-                var parsed = JSON.parse(text);
-                if (Array.isArray(parsed)) {
-                    return parsed.map(function (value) { return String(value); });
-                }
-            } catch (e) {
-                // The runtime returns a JSON array string; the unit-test shim may return a plain header value.
-            }
-            return [text];
-        }
-
         function backendContentType() {
             var values = headerValues("content-type");
             var inbound = String(context.getProperty("proxy_request_content_type") || "");
