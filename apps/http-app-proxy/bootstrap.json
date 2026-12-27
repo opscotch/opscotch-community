@@ -1,0 +1,106 @@
+[
+    {
+        "deploymentId": "http-app-proxy",
+        "startupPriority": 20,
+        "remoteConfiguration": "workflow.json",
+        "data": {
+            "routes": [
+                {
+                    "prefix": "/alpha",
+                    "hostId": "alpha",
+                    "stripPrefix": true
+                },
+                {
+                    "prefix": "/beta",
+                    "hostId": "beta",
+                    "stripPrefix": true
+                }
+            ]
+        },
+        "allowHttpServerAccess": [
+            {
+                "id": "public",
+                "port": 18080,
+                "bindAddress": "127.0.0.1"
+            },
+            {
+                "id": "unmatched",
+                "inProcOnly": true
+            }
+        ],
+        "allowExternalHostAccess": [
+            {
+                "id": "unmatched",
+                "transport": "inProc",
+                "inProcServerId": "unmatched",
+                "allowList": [
+                    { "method": "GET", "uriPattern": ".*" },
+                    { "method": "HEAD", "uriPattern": ".*" },
+                    { "method": "POST", "uriPattern": ".*" },
+                    { "method": "PUT", "uriPattern": ".*" },
+                    { "method": "DELETE", "uriPattern": ".*" },
+                    { "method": "OPTIONS", "uriPattern": ".*" },
+                    { "method": "PATCH", "uriPattern": ".*" }
+                ]
+            },
+            {
+                "id": "alpha",
+                "transport": "inProc",
+                "inProcServerId": "internal",
+                "inProcDeploymentId": "http-app-proxy-alpha",
+                "allowList": [
+                    { "method": "GET", "uriPattern": ".*" },
+                    { "method": "HEAD", "uriPattern": ".*" },
+                    { "method": "POST", "uriPattern": ".*" },
+                    { "method": "PUT", "uriPattern": ".*" },
+                    { "method": "DELETE", "uriPattern": ".*" },
+                    { "method": "OPTIONS", "uriPattern": ".*" },
+                    { "method": "PATCH", "uriPattern": ".*" }
+                ]
+            },
+            {
+                "id": "beta",
+                "transport": "inProc",
+                "inProcServerId": "internal",
+                "inProcDeploymentId": "http-app-proxy-beta",
+                "allowList": [
+                    { "method": "GET", "uriPattern": ".*" },
+                    { "method": "HEAD", "uriPattern": ".*" },
+                    { "method": "POST", "uriPattern": ".*" },
+                    { "method": "PUT", "uriPattern": ".*" },
+                    { "method": "DELETE", "uriPattern": ".*" },
+                    { "method": "OPTIONS", "uriPattern": ".*" },
+                    { "method": "PATCH", "uriPattern": ".*" }
+                ]
+            }
+        ]
+    },
+    {
+        "deploymentId": "http-app-proxy-alpha",
+        "startupPriority": 10,
+        "remoteConfiguration": "example-backend.workflow.json",
+        "data": {
+            "appName": "alpha"
+        },
+        "allowHttpServerAccess": [
+            {
+                "id": "internal",
+                "inProcOnly": true
+            }
+        ]
+    },
+    {
+        "deploymentId": "http-app-proxy-beta",
+        "startupPriority": 10,
+        "remoteConfiguration": "example-backend.workflow.json",
+        "data": {
+            "appName": "beta"
+        },
+        "allowHttpServerAccess": [
+            {
+                "id": "internal",
+                "inProcOnly": true
+            }
+        ]
+    }
+]
