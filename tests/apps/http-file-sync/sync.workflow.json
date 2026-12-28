@@ -1,5 +1,5 @@
 {
-    "comment": "Test harness: production http-file-sync workflow plus fixture origin and UI servers.",
+    "comment": "Test harness: production http-file-sync workflow plus fixture origin and zip reader servers.",
     "workflows": [
         {
             "name": "http-file-sync",

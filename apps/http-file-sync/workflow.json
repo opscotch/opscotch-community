@@ -1,5 +1,5 @@
 {
-    "comment": "Download a remote zip onto a local path used by an httpFile UI deployment. Integrity is a required SHA-256, with an optional Ed25519 author signature.",
+    "comment": "Download a remote zip onto a local file path. Integrity is a required SHA-256, with an optional Ed25519 author signature.",
     "workflows": [
         {
             "name": "http-file-sync",

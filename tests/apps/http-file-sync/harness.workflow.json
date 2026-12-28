@@ -1,5 +1,5 @@
 {
-    "comment": "Test-only origin and UI servers added beside the production http-file-sync workflow.",
+    "comment": "Test-only origin and zip reader servers added beside the production http-file-sync workflow.",
     "workflows": [
         {
             "name": "zip-origin",

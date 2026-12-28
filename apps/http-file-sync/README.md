@@ -1,7 +1,7 @@
 # http-file-sync
 
-Download a remote zip onto a local file path. The usual consumer is an Opscotch
-UI deployment that serves that same zip through `httpFile` and
+Download a remote zip onto a local file path. One consumer is an Opscotch
+deployment that serves that same zip through `httpFile` and
 `serveFromPackagedAsset`.
 
 `runOnce` pulls the zip at startup. A timer retries or refreshes every five
@@ -13,8 +13,8 @@ with overwrite. A failed hash, signature, or download keeps the previous zip.
 ## First boot
 
 If the zip is still missing, the sync deployment downloads it. If that download
-fails, the file stays missing and the UI `httpFile` step returns `404` until a
-later successful pull.
+fails, the file stays missing. A consumer such as an `httpFile` step then
+returns `404` until a later successful pull.
 
 ## Content-Type
 
@@ -41,9 +41,9 @@ download.
 
 ## Bootstrap
 
-The UI deployment keeps `READ` on the zip file. This sync deployment needs
+A reader of the zip only needs `READ` on the file. This sync deployment needs
 `READ`, `LIST`, `WRITE`, and `DELETE` on the directory that holds the zip, so
-it can write the temp file and replace the served zip.
+it can write the temp file and replace the local zip.
 
 ```json
 {
@@ -75,9 +75,9 @@ it can write the temp file and replace the served zip.
 }
 ```
 
-Point the UI `allowFileAccess.directoryOrFile` at `./ui/ui.zip`. `httpFile`
-opens the zip on each request, so a replaced zip is served without an agent
-restart.
+A reader such as `httpFile` can point `allowFileAccess.directoryOrFile` at
+`./ui/ui.zip`. `httpFile` opens the zip on each request, so a replaced zip is
+served without an agent restart.
 
 ## Metrics
 
@@ -93,8 +93,8 @@ restart.
 Resource unit tests live under `unit-tests/apps/http-file-sync`.
 
 Workflow integration tests live under `tests/apps/http-file-sync`. They keep
-the production workflow and add a fixture HTTP origin plus an `httpFile` UI
-server. The fixture serves zip bytes with `setStream()` and
+the production workflow and add a fixture HTTP origin plus an `httpFile`
+server that reads the installed zip. The fixture serves zip bytes with `setStream()` and
 `Content-Type: application/zip`. Mock `returnThisFile` is not used, because the
 test runner UTF-8-decodes that file body.
 
