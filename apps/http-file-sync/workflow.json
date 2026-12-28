@@ -1,0 +1,81 @@
+{
+    "comment": "Download a remote zip onto a local file path. Integrity is a required SHA-256, with an optional Ed25519 author signature.",
+    "workflows": [
+        {
+            "name": "http-file-sync",
+            "steps": [
+                {
+                    "stepId": "sync-on-start",
+                    "comment": "Pull the zip once at startup, including first boot when the local file is still missing.",
+                    "singleThreaded": "return",
+                    "trigger": {
+                        "runOnce": true
+                    },
+                    "resultsProcessor": {
+                        "resource": "/apps/http-file-sync/sync-controller.js"
+                    }
+                },
+                {
+                    "stepId": "sync-timer",
+                    "comment": "Retry or refresh the zip. The first timer fire waits for the period so startup owns the first pull.",
+                    "singleThreaded": "return",
+                    "trigger": {
+                        "timer": {
+                            "delay": 300000,
+                            "period": 300000
+                        }
+                    },
+                    "resultsProcessor": {
+                        "resource": "/apps/http-file-sync/sync-controller.js"
+                    }
+                },
+                {
+                    "stepId": "check-local",
+                    "comment": "Skip the download when the local zip already matches the expected SHA-256.",
+                    "resultsProcessor": {
+                        "resource": "/apps/http-file-sync/check-local.js"
+                    }
+                },
+                {
+                    "stepId": "download-zip",
+                    "comment": "GET the zip. The host must send a binary Content-Type so the body is available from getStream().",
+                    "httpTimeout": 30000,
+                    "singleThreaded": "return",
+                    "urlGenerator": {
+                        "resource": "/apps/http-file-sync/download-url-generator.js"
+                    },
+                    "resultsProcessor": {
+                        "resource": "/apps/http-file-sync/install-download.js"
+                    },
+                    "httpStatusHandling": {
+                        "300-599": {
+                            "resource": "/apps/http-file-sync/download-failed.js"
+                        }
+                    },
+                    "httpConnectFailedProcessor": {
+                        "resource": "/apps/http-file-sync/download-failed.js"
+                    }
+                },
+                {
+                    "stepId": "download-signature",
+                    "comment": "GET an optional sidecar signature as text or binary hex.",
+                    "httpTimeout": 30000,
+                    "urlGenerator": {
+                        "resource": "/apps/http-file-sync/signature-url-generator.js"
+                    },
+                    "resultsProcessor": {
+                        "resource": "/apps/http-file-sync/read-signature.js"
+                    },
+                    "httpStatusHandling": {
+                        "300-599": {
+                            "resource": "/apps/http-file-sync/download-failed.js"
+                        }
+                    },
+                    "httpConnectFailedProcessor": {
+                        "resource": "/apps/http-file-sync/download-failed.js"
+                    }
+                }
+            ]
+        }
+    ]
+}

@@ -1,0 +1,49 @@
+{
+    "comment": "Test-only origin and zip reader servers added beside the production http-file-sync workflow.",
+    "workflows": [
+        {
+            "name": "zip-origin",
+            "steps": [
+                {
+                    "stepId": "serve-zip",
+                    "trigger": {
+                        "http": {
+                            "server": "zip-origin",
+                            "method": "GET",
+                            "path": "/.*"
+                        }
+                    },
+                    "resultsProcessor": {
+                        "resource": "/apps/http-file-sync/serve-fixture.js"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "ui",
+            "steps": [
+                {
+                    "stepId": "static-app",
+                    "type": "httpFile",
+                    "trigger": {
+                        "http": {
+                            "server": "app-static",
+                            "path": "/.*",
+                            "method": "GET"
+                        }
+                    },
+                    "resultsProcessor": {
+                        "processors": [
+                            {
+                                "resource": "/httpserver/clear-headers.js"
+                            },
+                            {
+                                "script": "var p = JSON.parse(context.getBody()).path; context.setProperty(\"path\", p == \"/\" ? \"/index.html\" : p);"
+                            }
+                        ]
+                    }
+                }
+            ]
+        }
+    ]
+}

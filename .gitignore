@@ -13,3 +13,6 @@ license.txt
 node_modules
 __pycache__
 artifacts
+tests/apps/http-file-sync/runtime/**/ui.zip*
+!tests/apps/http-file-sync/runtime/mismatch/ui.zip
+!tests/apps/http-file-sync/runtime/replace/ui.zip

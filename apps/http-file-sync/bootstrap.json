@@ -1,0 +1,34 @@
+[
+    {
+        "deploymentId": "http-file-sync",
+        "remoteConfiguration": "workflow.json",
+        "data": {
+            "hostId": "ui-dist",
+            "path": "/ui.zip",
+            "expectedSha256": "0000000000000000000000000000000000000000000000000000000000000000",
+            "fileAccessId": "ui-zip-dir",
+            "zipFileName": "ui.zip",
+            "tempFileName": "ui.zip.part"
+        },
+        "allowExternalHostAccess": [
+            {
+                "id": "ui-dist",
+                "host": "https://files.example.invalid",
+                "httpTimeout": 30000,
+                "allowList": [
+                    { "method": "GET", "uriPattern": "/ui\\.zip" }
+                ]
+            }
+        ],
+        "allowFileAccess": [
+            {
+                "id": "ui-zip-dir",
+                "directoryOrFile": "./ui",
+                "READ": true,
+                "LIST": true,
+                "WRITE": true,
+                "DELETE": true
+            }
+        ]
+    }
+]
