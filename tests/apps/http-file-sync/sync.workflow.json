@@ -2,77 +2,189 @@
     "comment": "Test harness: production http-file-sync workflow plus fixture origin and zip reader servers.",
     "workflows": [
         {
-            "name": "http-file-sync",
+            "name": "sync",
+            "comment": "Startup and timer both run the same sync controller.",
+            "defaultStepProperties": {
+                "singleThreaded": "return",
+                "resultsProcessor": {
+                    "resource": "/apps/http-file-sync/sync-controller.js"
+                }
+            },
             "steps": [
                 {
                     "stepId": "sync-on-start",
                     "comment": "Pull the zip once at startup, including first boot when the local file is still missing.",
-                    "singleThreaded": "return",
                     "trigger": {
                         "runOnce": true
-                    },
-                    "resultsProcessor": {
-                        "resource": "/apps/http-file-sync/sync-controller.js"
                     }
                 },
                 {
                     "stepId": "sync-timer",
                     "comment": "Retry or refresh the zip. The first timer fire waits for the period so startup owns the first pull.",
-                    "singleThreaded": "return",
                     "trigger": {
                         "timer": {
                             "delay": 300000,
                             "period": 300000
                         }
-                    },
-                    "resultsProcessor": {
-                        "resource": "/apps/http-file-sync/sync-controller.js"
                     }
-                },
+                }
+            ]
+        },
+        {
+            "name": "local",
+            "steps": [
                 {
                     "stepId": "check-local",
                     "comment": "Skip the download when the local zip already matches the expected SHA-256.",
                     "resultsProcessor": {
                         "resource": "/apps/http-file-sync/check-local.js"
                     }
+                }
+            ]
+        },
+        {
+            "name": "zip",
+            "comment": "Zip GETs share install handling and the same redirect follow path.",
+            "data": {
+                "redirectStepId": "download-redirect-zip"
+            },
+            "defaultStepProperties": {
+                "httpTimeout": 30000,
+                "resultsProcessor": {
+                    "resource": "/apps/http-file-sync/install-download.js"
                 },
-                {
-                    "stepId": "download-zip",
-                    "comment": "GET the zip. The host must send a binary Content-Type so the body is available from getStream().",
-                    "httpTimeout": 30000,
-                    "singleThreaded": "return",
-                    "urlGenerator": {
-                        "resource": "/apps/http-file-sync/download-url-generator.js"
+                "httpStatusHandling": {
+                    "300": {
+                        "resource": "/apps/http-file-sync/follow-redirect.js"
                     },
-                    "resultsProcessor": {
-                        "resource": "/apps/http-file-sync/install-download.js"
+                    "301": {
+                        "resource": "/apps/http-file-sync/follow-redirect.js"
                     },
-                    "httpStatusHandling": {
-                        "300-599": {
-                            "resource": "/apps/http-file-sync/download-failed.js"
-                        }
+                    "302": {
+                        "resource": "/apps/http-file-sync/follow-redirect.js"
                     },
-                    "httpConnectFailedProcessor": {
+                    "303": {
+                        "resource": "/apps/http-file-sync/follow-redirect.js"
+                    },
+                    "305": {
+                        "resource": "/apps/http-file-sync/follow-redirect.js"
+                    },
+                    "307": {
+                        "resource": "/apps/http-file-sync/follow-redirect.js"
+                    },
+                    "308": {
+                        "resource": "/apps/http-file-sync/follow-redirect.js"
+                    },
+                    "304": {
+                        "resource": "/apps/http-file-sync/download-failed.js"
+                    },
+                    "306": {
+                        "resource": "/apps/http-file-sync/download-failed.js"
+                    },
+                    "309-399": {
+                        "resource": "/apps/http-file-sync/download-failed.js"
+                    },
+                    "399": {
+                        "resource": "/apps/http-file-sync/download-failed.js"
+                    },
+                    "400-599": {
+                        "resource": "/apps/http-file-sync/download-failed.js"
+                    },
+                    "599": {
                         "resource": "/apps/http-file-sync/download-failed.js"
                     }
                 },
+                "httpConnectFailedProcessor": {
+                    "resource": "/apps/http-file-sync/download-failed.js"
+                }
+            },
+            "steps": [
+                {
+                    "stepId": "download-zip",
+                    "comment": "GET the zip. The host must send a binary Content-Type so the body is available from getStream(). Redirect responses are followed through bootstrap host ids.",
+                    "singleThreaded": "return",
+                    "urlGenerator": {
+                        "resource": "/apps/http-file-sync/download-url-generator.js"
+                    }
+                },
+                {
+                    "stepId": "download-redirect-zip",
+                    "comment": "GET a mapped zip redirect Location. A further redirect is followed until maxHops.",
+                    "urlGenerator": {
+                        "resource": "/apps/http-file-sync/redirect-url-generator.js"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "signature",
+            "comment": "Signature GETs share sidecar reading and the same redirect follow path.",
+            "data": {
+                "redirectStepId": "download-redirect-signature"
+            },
+            "defaultStepProperties": {
+                "httpTimeout": 30000,
+                "resultsProcessor": {
+                    "resource": "/apps/http-file-sync/read-signature.js"
+                },
+                "httpStatusHandling": {
+                    "300": {
+                        "resource": "/apps/http-file-sync/follow-redirect.js"
+                    },
+                    "301": {
+                        "resource": "/apps/http-file-sync/follow-redirect.js"
+                    },
+                    "302": {
+                        "resource": "/apps/http-file-sync/follow-redirect.js"
+                    },
+                    "303": {
+                        "resource": "/apps/http-file-sync/follow-redirect.js"
+                    },
+                    "305": {
+                        "resource": "/apps/http-file-sync/follow-redirect.js"
+                    },
+                    "307": {
+                        "resource": "/apps/http-file-sync/follow-redirect.js"
+                    },
+                    "308": {
+                        "resource": "/apps/http-file-sync/follow-redirect.js"
+                    },
+                    "304": {
+                        "resource": "/apps/http-file-sync/download-failed.js"
+                    },
+                    "306": {
+                        "resource": "/apps/http-file-sync/download-failed.js"
+                    },
+                    "309-399": {
+                        "resource": "/apps/http-file-sync/download-failed.js"
+                    },
+                    "399": {
+                        "resource": "/apps/http-file-sync/download-failed.js"
+                    },
+                    "400-599": {
+                        "resource": "/apps/http-file-sync/download-failed.js"
+                    },
+                    "599": {
+                        "resource": "/apps/http-file-sync/download-failed.js"
+                    }
+                },
+                "httpConnectFailedProcessor": {
+                    "resource": "/apps/http-file-sync/download-failed.js"
+                }
+            },
+            "steps": [
                 {
                     "stepId": "download-signature",
-                    "comment": "GET an optional sidecar signature as text or binary hex.",
-                    "httpTimeout": 30000,
+                    "comment": "GET an optional sidecar signature as text or binary hex. Redirect responses are followed through bootstrap host ids.",
                     "urlGenerator": {
                         "resource": "/apps/http-file-sync/signature-url-generator.js"
-                    },
-                    "resultsProcessor": {
-                        "resource": "/apps/http-file-sync/read-signature.js"
-                    },
-                    "httpStatusHandling": {
-                        "300-599": {
-                            "resource": "/apps/http-file-sync/download-failed.js"
-                        }
-                    },
-                    "httpConnectFailedProcessor": {
-                        "resource": "/apps/http-file-sync/download-failed.js"
+                    }
+                },
+                {
+                    "stepId": "download-redirect-signature",
+                    "comment": "GET a mapped signature redirect Location. A further redirect is followed until maxHops.",
+                    "urlGenerator": {
+                        "resource": "/apps/http-file-sync/redirect-url-generator.js"
                     }
                 }
             ]
@@ -85,6 +197,24 @@
                     "trigger": {
                         "http": {
                             "server": "zip-origin",
+                            "method": "GET",
+                            "path": "/.*"
+                        }
+                    },
+                    "resultsProcessor": {
+                        "resource": "/apps/http-file-sync/serve-fixture.js"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "zip-cdn",
+            "steps": [
+                {
+                    "stepId": "serve-cdn-zip",
+                    "trigger": {
+                        "http": {
+                            "server": "zip-cdn",
                             "method": "GET",
                             "path": "/.*"
                         }

@@ -1,5 +1,5 @@
 doc
-    .description("Test-only origin that serves fixture zip bytes, an optional sidecar signature, and a missing Content-Type variant.")
+    .description("Test-only origin that serves fixture zip bytes, an optional sidecar signature, redirect responses, and a missing Content-Type variant.")
     .dataSchema({
         type: "object",
         additionalProperties: true,
@@ -7,14 +7,44 @@ doc
             fixtureFileAccessId: { type: "string" },
             fixtureZipName: { type: "string" },
             fixtureSignatureName: { type: "string" },
-            fixtureContentType: { type: "string" }
+            fixtureContentType: { type: "string" },
+            fixtureRedirectStatus: { type: "string" },
+            fixtureRedirectLocation: { type: "string" }
         }
     })
     .run(function () {
         var request = JSON.parse(context.getBody() || "{}");
         var path = request.path || "";
+        var queryAt = path.indexOf("?");
+        if (queryAt >= 0) {
+            path = path.substring(0, queryAt);
+        }
         var files = context.files(context.getData("fixtureFileAccessId") || "zip-source");
         context.removeAllHeaders();
+
+        function redirect(status, location) {
+            context.setHeader("Location", location);
+            context.setProperty("status_code", String(status));
+            context.setBody("");
+        }
+
+        if (path === "/redir.zip" || path === "/redir.zip.sig") {
+            redirect(
+                context.getData("fixtureRedirectStatus") || "302",
+                context.getData("fixtureRedirectLocation") || (path === "/redir.zip.sig" ? "/ui.zip.sig" : "/ui.zip")
+            );
+            return;
+        }
+
+        if (path === "/chain-a.zip") {
+            redirect("302", "/chain-b.zip");
+            return;
+        }
+
+        if (path === "/chain-b.zip") {
+            redirect("302", "/ui.zip");
+            return;
+        }
 
         if (path === "/ui.zip.sig") {
             var signatureName = context.getData("fixtureSignatureName") || "ui-v2.zip.sig";

@@ -27,8 +27,14 @@
             "id": "ui-dist",
             "host": "http://127.0.0.1:${test.port.zip-origin}",
             "allowList": [
-                { "method": "GET", "uriPattern": "/ui\\.zip" },
-                { "method": "GET", "uriPattern": "/ui\\.zip\\.sig" }
+                {
+                    "method": "GET",
+                    "uriPattern": "/ui\\.zip"
+                },
+                {
+                    "method": "GET",
+                    "uriPattern": "/ui\\.zip\\.sig"
+                }
             ]
         }
     ],
@@ -56,6 +62,11 @@
         {
             "id": "zip-origin",
             "port": "${test.port.zip-origin}",
+            "bindAddress": "127.0.0.1"
+        },
+        {
+            "id": "zip-cdn",
+            "port": "${test.port.zip-cdn}",
             "bindAddress": "127.0.0.1"
         },
         {

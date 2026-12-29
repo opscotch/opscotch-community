@@ -6,6 +6,11 @@ Add new requested work here before implementation.
 
 ## Completed
 
+- [x] Collapse duplicated `http-file-sync` status handlers with `defaultStepProperties` and group steps into workflows that share those defaults.
+
+
+- [x] Follow HTTP redirect responses in `http-file-sync`, using bootstrap redirect host ids and a `maxHops` data property.
+
 - [x] Forward bootstrap-allowed request and response headers through `http-app-proxy`, keeping the current `content-type` behaviour when the allowlists are omitted.
 
 - [x] Implement `http-app-proxy`: one public HTTP port that maps URL prefixes onto Opscotch apps whose HTTP receivers are internal (`inProcOnly`).

@@ -1,0 +1,20 @@
+{
+    "fromDirectory": "/apps/http-file-sync/",
+    "useThisTestConfigFile": "sync.workflow.json",
+    "useThisTestBootstrapFile": "redirect-signature.bootstrap.json",
+    "testThisStep": "sync-on-start",
+    "secondsToWaitForCompletion": 20,
+    "theseMetricsShouldHaveBeenSent": [
+        {
+            "key": "http_file_sync.installed",
+            "value": 1.0
+        }
+    ],
+    "makeTheseCalls": [
+        {
+            "url": "http://localhost:${test.port.app-static}/index.html",
+            "expectedResponseCode": 200,
+            "expectedResponse": "ui-v2\n"
+        }
+    ]
+}

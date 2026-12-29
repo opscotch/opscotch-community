@@ -1,0 +1,72 @@
+{
+    "data": {
+        "hostId": "ui-dist",
+        "path": "/redir.zip",
+        "expectedSha256": "b38ce5c96a70e5c9db51195539e25d42330d1559d1fb0045d72d08864bc7ee6d",
+        "fileAccessId": "ui-zip-dir",
+        "zipFileName": "ui.zip",
+        "tempFileName": "ui.zip.part",
+        "fixtureFileAccessId": "zip-source",
+        "fixtureZipName": "ui-v2.zip",
+        "fixtureContentType": "application/zip",
+        "maxHops": "5",
+        "fixtureRedirectStatus": "308",
+        "fixtureRedirectLocation": "/ui.zip"
+    },
+    "allowExternalHostAccess": [
+        {
+            "id": "ui-dist",
+            "host": "http://127.0.0.1:${test.port.zip-origin}",
+            "allowList": [
+                {
+                    "method": "GET",
+                    "uriPattern": "/redir\\.zip"
+                },
+                {
+                    "method": "GET",
+                    "uriPattern": "/ui\\.zip"
+                }
+            ]
+        }
+    ],
+    "allowFileAccess": [
+        {
+            "id": "ui-zip-dir",
+            "directoryOrFile": "${OPSCOTCH_COMMUNITY_ROOT}/tests/apps/http-file-sync/runtime/redirect-308",
+            "READ": true,
+            "LIST": true,
+            "WRITE": true,
+            "DELETE": true
+        },
+        {
+            "id": "zip-source",
+            "directoryOrFile": "${OPSCOTCH_COMMUNITY_ROOT}/tests/apps/http-file-sync/fixtures",
+            "READ": true
+        },
+        {
+            "id": "ui-zip",
+            "directoryOrFile": "${OPSCOTCH_COMMUNITY_ROOT}/tests/apps/http-file-sync/runtime/redirect-308/ui.zip",
+            "READ": true
+        }
+    ],
+    "allowHttpServerAccess": [
+        {
+            "id": "zip-origin",
+            "port": "${test.port.zip-origin}",
+            "bindAddress": "127.0.0.1"
+        },
+        {
+            "id": "zip-cdn",
+            "port": "${test.port.zip-cdn}",
+            "bindAddress": "127.0.0.1"
+        },
+        {
+            "id": "app-static",
+            "port": "${test.port.app-static}",
+            "bindAddress": "127.0.0.1",
+            "serveFromPackagedAsset": {
+                "packagedAssetFileId": "ui-zip"
+            }
+        }
+    ]
+}
