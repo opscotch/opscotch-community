@@ -38,7 +38,7 @@
                 },
                 {
                     "stepId": "download-zip",
-                    "comment": "GET the zip. The host must send a binary Content-Type so the body is available from getStream().",
+                    "comment": "GET the zip. The host must send a binary Content-Type so the body is available from getStream(). Redirect responses are followed through bootstrap host ids.",
                     "httpTimeout": 30000,
                     "singleThreaded": "return",
                     "urlGenerator": {
@@ -48,7 +48,112 @@
                         "resource": "/apps/http-file-sync/install-download.js"
                     },
                     "httpStatusHandling": {
-                        "300-599": {
+                        "300": {
+                            "resource": "/apps/http-file-sync/follow-redirect.js",
+                            "data": { "redirectStepId": "download-redirect-zip" }
+                        },
+                        "301": {
+                            "resource": "/apps/http-file-sync/follow-redirect.js",
+                            "data": { "redirectStepId": "download-redirect-zip" }
+                        },
+                        "302": {
+                            "resource": "/apps/http-file-sync/follow-redirect.js",
+                            "data": { "redirectStepId": "download-redirect-zip" }
+                        },
+                        "303": {
+                            "resource": "/apps/http-file-sync/follow-redirect.js",
+                            "data": { "redirectStepId": "download-redirect-zip" }
+                        },
+                        "305": {
+                            "resource": "/apps/http-file-sync/follow-redirect.js",
+                            "data": { "redirectStepId": "download-redirect-zip" }
+                        },
+                        "307": {
+                            "resource": "/apps/http-file-sync/follow-redirect.js",
+                            "data": { "redirectStepId": "download-redirect-zip" }
+                        },
+                        "308": {
+                            "resource": "/apps/http-file-sync/follow-redirect.js",
+                            "data": { "redirectStepId": "download-redirect-zip" }
+                        },
+                        "304": {
+                            "resource": "/apps/http-file-sync/download-failed.js"
+                        },
+                        "306": {
+                            "resource": "/apps/http-file-sync/download-failed.js"
+                        },
+                        "309-399": {
+                            "resource": "/apps/http-file-sync/download-failed.js"
+                        },
+                        "399": {
+                            "resource": "/apps/http-file-sync/download-failed.js"
+                        },
+                        "400-599": {
+                            "resource": "/apps/http-file-sync/download-failed.js"
+                        },
+                        "599": {
+                            "resource": "/apps/http-file-sync/download-failed.js"
+                        }
+                    },
+                    "httpConnectFailedProcessor": {
+                        "resource": "/apps/http-file-sync/download-failed.js"
+                    }
+                },
+                {
+                    "stepId": "download-redirect-zip",
+                    "comment": "GET a mapped zip redirect Location. A further redirect is followed until maxHops.",
+                    "httpTimeout": 30000,
+                    "urlGenerator": {
+                        "resource": "/apps/http-file-sync/redirect-url-generator.js"
+                    },
+                    "resultsProcessor": {
+                        "resource": "/apps/http-file-sync/install-download.js"
+                    },
+                    "httpStatusHandling": {
+                        "300": {
+                            "resource": "/apps/http-file-sync/follow-redirect.js",
+                            "data": { "redirectStepId": "download-redirect-zip" }
+                        },
+                        "301": {
+                            "resource": "/apps/http-file-sync/follow-redirect.js",
+                            "data": { "redirectStepId": "download-redirect-zip" }
+                        },
+                        "302": {
+                            "resource": "/apps/http-file-sync/follow-redirect.js",
+                            "data": { "redirectStepId": "download-redirect-zip" }
+                        },
+                        "303": {
+                            "resource": "/apps/http-file-sync/follow-redirect.js",
+                            "data": { "redirectStepId": "download-redirect-zip" }
+                        },
+                        "305": {
+                            "resource": "/apps/http-file-sync/follow-redirect.js",
+                            "data": { "redirectStepId": "download-redirect-zip" }
+                        },
+                        "307": {
+                            "resource": "/apps/http-file-sync/follow-redirect.js",
+                            "data": { "redirectStepId": "download-redirect-zip" }
+                        },
+                        "308": {
+                            "resource": "/apps/http-file-sync/follow-redirect.js",
+                            "data": { "redirectStepId": "download-redirect-zip" }
+                        },
+                        "304": {
+                            "resource": "/apps/http-file-sync/download-failed.js"
+                        },
+                        "306": {
+                            "resource": "/apps/http-file-sync/download-failed.js"
+                        },
+                        "309-399": {
+                            "resource": "/apps/http-file-sync/download-failed.js"
+                        },
+                        "399": {
+                            "resource": "/apps/http-file-sync/download-failed.js"
+                        },
+                        "400-599": {
+                            "resource": "/apps/http-file-sync/download-failed.js"
+                        },
+                        "599": {
                             "resource": "/apps/http-file-sync/download-failed.js"
                         }
                     },
@@ -58,7 +163,7 @@
                 },
                 {
                     "stepId": "download-signature",
-                    "comment": "GET an optional sidecar signature as text or binary hex.",
+                    "comment": "GET an optional sidecar signature as text or binary hex. Redirect responses are followed through bootstrap host ids.",
                     "httpTimeout": 30000,
                     "urlGenerator": {
                         "resource": "/apps/http-file-sync/signature-url-generator.js"
@@ -67,7 +172,112 @@
                         "resource": "/apps/http-file-sync/read-signature.js"
                     },
                     "httpStatusHandling": {
-                        "300-599": {
+                        "300": {
+                            "resource": "/apps/http-file-sync/follow-redirect.js",
+                            "data": { "redirectStepId": "download-redirect-signature" }
+                        },
+                        "301": {
+                            "resource": "/apps/http-file-sync/follow-redirect.js",
+                            "data": { "redirectStepId": "download-redirect-signature" }
+                        },
+                        "302": {
+                            "resource": "/apps/http-file-sync/follow-redirect.js",
+                            "data": { "redirectStepId": "download-redirect-signature" }
+                        },
+                        "303": {
+                            "resource": "/apps/http-file-sync/follow-redirect.js",
+                            "data": { "redirectStepId": "download-redirect-signature" }
+                        },
+                        "305": {
+                            "resource": "/apps/http-file-sync/follow-redirect.js",
+                            "data": { "redirectStepId": "download-redirect-signature" }
+                        },
+                        "307": {
+                            "resource": "/apps/http-file-sync/follow-redirect.js",
+                            "data": { "redirectStepId": "download-redirect-signature" }
+                        },
+                        "308": {
+                            "resource": "/apps/http-file-sync/follow-redirect.js",
+                            "data": { "redirectStepId": "download-redirect-signature" }
+                        },
+                        "304": {
+                            "resource": "/apps/http-file-sync/download-failed.js"
+                        },
+                        "306": {
+                            "resource": "/apps/http-file-sync/download-failed.js"
+                        },
+                        "309-399": {
+                            "resource": "/apps/http-file-sync/download-failed.js"
+                        },
+                        "399": {
+                            "resource": "/apps/http-file-sync/download-failed.js"
+                        },
+                        "400-599": {
+                            "resource": "/apps/http-file-sync/download-failed.js"
+                        },
+                        "599": {
+                            "resource": "/apps/http-file-sync/download-failed.js"
+                        }
+                    },
+                    "httpConnectFailedProcessor": {
+                        "resource": "/apps/http-file-sync/download-failed.js"
+                    }
+                },
+                {
+                    "stepId": "download-redirect-signature",
+                    "comment": "GET a mapped signature redirect Location. A further redirect is followed until maxHops.",
+                    "httpTimeout": 30000,
+                    "urlGenerator": {
+                        "resource": "/apps/http-file-sync/redirect-url-generator.js"
+                    },
+                    "resultsProcessor": {
+                        "resource": "/apps/http-file-sync/read-signature.js"
+                    },
+                    "httpStatusHandling": {
+                        "300": {
+                            "resource": "/apps/http-file-sync/follow-redirect.js",
+                            "data": { "redirectStepId": "download-redirect-signature" }
+                        },
+                        "301": {
+                            "resource": "/apps/http-file-sync/follow-redirect.js",
+                            "data": { "redirectStepId": "download-redirect-signature" }
+                        },
+                        "302": {
+                            "resource": "/apps/http-file-sync/follow-redirect.js",
+                            "data": { "redirectStepId": "download-redirect-signature" }
+                        },
+                        "303": {
+                            "resource": "/apps/http-file-sync/follow-redirect.js",
+                            "data": { "redirectStepId": "download-redirect-signature" }
+                        },
+                        "305": {
+                            "resource": "/apps/http-file-sync/follow-redirect.js",
+                            "data": { "redirectStepId": "download-redirect-signature" }
+                        },
+                        "307": {
+                            "resource": "/apps/http-file-sync/follow-redirect.js",
+                            "data": { "redirectStepId": "download-redirect-signature" }
+                        },
+                        "308": {
+                            "resource": "/apps/http-file-sync/follow-redirect.js",
+                            "data": { "redirectStepId": "download-redirect-signature" }
+                        },
+                        "304": {
+                            "resource": "/apps/http-file-sync/download-failed.js"
+                        },
+                        "306": {
+                            "resource": "/apps/http-file-sync/download-failed.js"
+                        },
+                        "309-399": {
+                            "resource": "/apps/http-file-sync/download-failed.js"
+                        },
+                        "399": {
+                            "resource": "/apps/http-file-sync/download-failed.js"
+                        },
+                        "400-599": {
+                            "resource": "/apps/http-file-sync/download-failed.js"
+                        },
+                        "599": {
                             "resource": "/apps/http-file-sync/download-failed.js"
                         }
                     },

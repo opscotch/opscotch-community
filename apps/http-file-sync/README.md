@@ -10,6 +10,22 @@ with `getStream().readAll()`, checks SHA-256, optionally verifies an Ed25519
 author signature, writes a temp file, and moves it onto the served zip path
 with overwrite. A failed hash, signature, or download keeps the previous zip.
 
+## Redirects
+
+The Opscotch workflow HTTP client does not follow redirects. This app follows
+`300`, `301`, `302`, `303`, `305`, `307`, and `308` when the response includes
+a `Location` header. `304` and `306` stay download failures.
+
+A relative `Location` is fetched with the current bootstrap host id. An
+absolute `Location` must match a `data.redirectHosts` URL base, which maps
+that base to a bootstrap host id. The longest matching base wins. An unmapped
+`Location` fails the download and keeps the previous zip.
+
+`data.maxHops` is the maximum number of `Location` follows. Each mapped GET
+counts as one hop. Allow-list every redirect path and every mapped host.
+
+The optional signature sidecar uses the same redirect rules.
+
 ## First boot
 
 If the zip is still missing, the sync deployment downloads it. If that download
@@ -53,12 +69,21 @@ it can write the temp file and replace the local zip.
     "expectedSha256": "REPLACE_WITH_SHA256",
     "fileAccessId": "ui-zip-dir",
     "zipFileName": "ui.zip",
-    "tempFileName": "ui.zip.part"
+    "tempFileName": "ui.zip.part",
+    "maxHops": "5",
+    "redirectHosts": {
+      "https://cdn.example.invalid": "ui-cdn"
+    }
   },
   "allowExternalHostAccess": [
     {
       "id": "ui-dist",
       "host": "https://files.example.invalid",
+      "allowList": [{ "method": "GET", "uriPattern": "/ui\\.zip" }]
+    },
+    {
+      "id": "ui-cdn",
+      "host": "https://cdn.example.invalid",
       "allowList": [{ "method": "GET", "uriPattern": "/ui\\.zip" }]
     }
   ],

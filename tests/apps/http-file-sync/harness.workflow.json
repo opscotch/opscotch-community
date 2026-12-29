@@ -20,6 +20,24 @@
             ]
         },
         {
+            "name": "zip-cdn",
+            "steps": [
+                {
+                    "stepId": "serve-cdn-zip",
+                    "trigger": {
+                        "http": {
+                            "server": "zip-cdn",
+                            "method": "GET",
+                            "path": "/.*"
+                        }
+                    },
+                    "resultsProcessor": {
+                        "resource": "/apps/http-file-sync/serve-fixture.js"
+                    }
+                }
+            ]
+        },
+        {
             "name": "ui",
             "steps": [
                 {
