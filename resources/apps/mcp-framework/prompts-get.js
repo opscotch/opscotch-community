@@ -1,28 +1,31 @@
 doc
-    .description("Returns a registered prompt, either from static content or a dynamic sibling callback")
+    .description("Return a registered MCP prompt.")
     .inSchema({
         type: "object",
+        description: "JSON-RPC request that returns a registered MCP prompt.",
         required: ["jsonrpc", "id", "method"],
         properties: {
-            jsonrpc: { type: "string" },
-            id: {},
-            method: { type: "string" },
+            jsonrpc: { type: "string", description: "JSON-RPC protocol version. Use 2.0." },
+            id: { description: "Request id returned in the JSON-RPC response." },
+            method: { type: "string", description: "MCP method name. Use prompts/get." },
             params: {
                 type: "object",
+                description: "Prompt name and arguments.",
                 properties: {
-                    name: { type: "string" },
-                    arguments: { type: "object" }
+                    name: { type: "string", description: "Registered prompt name to return." },
+                    arguments: { type: "object", description: "Arguments used to fill the prompt." }
                 }
             }
         }
     })
     .outSchema({
         type: "object",
+        description: "Handler result that carries the prompt messages or an error.",
         required: ["ok"],
         properties: {
-            ok: { type: "boolean" },
-            result: { type: "object" },
-            error: { type: "object" }
+            ok: { type: "boolean", description: "True when the prompt is returned." },
+            result: { type: "object", description: "Prompt messages returned to the MCP client." },
+            error: { type: "object", description: "Error details when the prompt cannot be returned." }
         }
     })
     .run(() => {

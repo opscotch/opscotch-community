@@ -1,10 +1,11 @@
 doc
-    .description("Return HTTP 404 for a proxy path that did not match a configured route.")
+    .description("Return HTTP 404 when the request path matches no configured proxy route.")
     .inSchema({
         type: "object",
+        description: "Inbound HTTP request that matched no proxy route.",
         required: ["path"],
         properties: {
-            path: { type: "string" }
+            path: { type: "string", description: "Request path that matched no configured route." }
         }
     })
     .run(() => {

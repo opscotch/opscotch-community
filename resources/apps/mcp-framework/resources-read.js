@@ -1,27 +1,30 @@
 doc
-    .description("Returns a registered MCP resource from static content or a dynamic sibling callback")
+    .description("Read a registered MCP resource.")
     .inSchema({
         type: "object",
+        description: "JSON-RPC request that reads a registered MCP resource.",
         required: ["jsonrpc", "id", "method"],
         properties: {
-            jsonrpc: { type: "string" },
-            id: {},
-            method: { type: "string" },
+            jsonrpc: { type: "string", description: "JSON-RPC protocol version. Use 2.0." },
+            id: { description: "Request id returned in the JSON-RPC response." },
+            method: { type: "string", description: "MCP method name. Use resources/read." },
             params: {
                 type: "object",
+                description: "Resource identifier.",
                 properties: {
-                    uri: { type: "string" }
+                    uri: { type: "string", description: "URI of the registered resource to read." }
                 }
             }
         }
     })
     .outSchema({
         type: "object",
+        description: "Handler result that carries the resource contents or an error.",
         required: ["ok"],
         properties: {
-            ok: { type: "boolean" },
-            result: { type: "object" },
-            error: { type: "object" }
+            ok: { type: "boolean", description: "True when the resource is returned." },
+            result: { type: "object", description: "Resource contents returned to the MCP client." },
+            error: { type: "object", description: "Error details when the resource cannot be read." }
         }
     })
     .run(() => {
