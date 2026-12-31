@@ -1,10 +1,13 @@
-doc                       
+doc
+    .description("Read named query parameters from the inbound HTTP request.")
     .inSchema(
         {
             type: "object",
+            description: "Inbound HTTP request wrapper that carries the query string.",
             properties : {
                 query : {
-                    type : "string"
+                    type : "string",
+                    description: "Query string from the inbound request."
                 }
             }
         }

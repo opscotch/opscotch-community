@@ -1,17 +1,18 @@
 // @opscotch-include "apps/http-app-proxy/libs/header-values.js"
 
 doc
-    .description("Match the inbound HTTP path to a configured backend host and prepare the outbound in-process URL.")
+    .description("Forward the inbound HTTP request to the backend mapped to its path prefix.")
     .inSchema({
         type: "object",
+        description: "Inbound HTTP request wrapper received by the proxy.",
         required: ["path", "method"],
         properties: {
-            path: { type: "string" },
-            method: { type: "string" },
-            query: { type: ["string", "null"] },
-            body: { type: ["string", "null"] },
-            uri: { type: "string" },
-            headers: { type: "object" }
+            path: { type: "string", description: "Request path used to choose the backend route." },
+            method: { type: "string", description: "HTTP method of the inbound request." },
+            query: { type: ["string", "null"], description: "Query string from the inbound request." },
+            body: { type: ["string", "null"], description: "Request body forwarded to the backend." },
+            uri: { type: "string", description: "Full request URI, including the query string." },
+            headers: { type: "object", description: "Request headers forwarded to the backend." }
         }
     })
     .run(() => {

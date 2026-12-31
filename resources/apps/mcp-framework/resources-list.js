@@ -1,22 +1,24 @@
 doc
-    .description("Returns registered MCP resource descriptors from the in-memory registry")
+    .description("List registered MCP resources.")
     .inSchema({
         type: "object",
+        description: "JSON-RPC request that lists registered MCP resources.",
         required: ["jsonrpc", "id", "method"],
         properties: {
-            jsonrpc: { type: "string" },
-            id: {},
-            method: { type: "string" },
-            params: { type: "object" }
+            jsonrpc: { type: "string", description: "JSON-RPC protocol version. Use 2.0." },
+            id: { description: "Request id returned in the JSON-RPC response." },
+            method: { type: "string", description: "MCP method name. Use resources/list." },
+            params: { type: "object", description: "Optional list parameters." }
         }
     })
     .outSchema({
         type: "object",
+        description: "Handler result that carries the registered resource list or an error.",
         required: ["ok"],
         properties: {
-            ok: { type: "boolean" },
-            result: { type: "object" },
-            error: { type: "object" }
+            ok: { type: "boolean", description: "True when the resource list is returned." },
+            result: { type: "object", description: "Registered resource descriptors." },
+            error: { type: "object", description: "Error details when the list cannot be returned." }
         }
     })
     .run(() => {

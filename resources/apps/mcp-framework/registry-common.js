@@ -1,24 +1,27 @@
 doc
-    .description("Owns the framework's runtime-only in-memory MCP registry using stepProperties")
+    .description("Store and look up registered MCP tools, prompts, and resources.")
     .inSchema({
         type: "object",
+        description: "Registry command used by MCP handlers.",
         required: ["action"],
         properties: {
             action: {
-                type: "string"
+                type: "string",
+                description: "Registry action to run, such as register, list, or lookup."
             },
-            payload: { type: "object" },
-            name: { type: "string" },
-            uri: { type: "string" }
+            payload: { type: "object", description: "Registration payload for register actions." },
+            name: { type: "string", description: "Tool or prompt name for lookup actions." },
+            uri: { type: "string", description: "Resource URI for lookup actions." }
         }
     })
     .outSchema({
         type: "object",
+        description: "Registry command result.",
         required: ["ok"],
         properties: {
-            ok: { type: "boolean" },
-            result: { type: "object" },
-            error: { type: "object" }
+            ok: { type: "boolean", description: "True when the registry action succeeds." },
+            result: { type: "object", description: "Registry data returned by the action." },
+            error: { type: "object", description: "Error details when the registry action fails." }
         }
     })
     .run(() => {

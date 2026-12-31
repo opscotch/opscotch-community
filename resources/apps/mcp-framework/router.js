@@ -1,25 +1,28 @@
 doc
-    .description("Routes HTTP JSON-RPC MCP requests to the supported internal handler steps")
+    .description("Accept a JSON-RPC MCP request and return the JSON-RPC response.")
     .outSchema({
+        description: "JSON-RPC response, or a batch of JSON-RPC responses.",
         oneOf: [
             {
                 type: "object",
+                description: "Single JSON-RPC response.",
                 properties: {
-                    jsonrpc: { type: "string", const: "2.0" },
-                    id: {},
-                    result: {},
-                    error: { type: "object" }
+                    jsonrpc: { type: "string", const: "2.0", description: "JSON-RPC protocol version." },
+                    id: { description: "Request id copied from the JSON-RPC request." },
+                    result: { description: "Result returned by the MCP method." },
+                    error: { type: "object", description: "Error object when the request fails." }
                 }
             },
             {
                 type: "array",
+                description: "Batch of JSON-RPC responses.",
                 items: {
                     type: "object",
                     properties: {
-                        jsonrpc: { type: "string", const: "2.0" },
-                        id: {},
-                        result: {},
-                        error: { type: "object" }
+                        jsonrpc: { type: "string", const: "2.0", description: "JSON-RPC protocol version." },
+                        id: { description: "Request id copied from the JSON-RPC request." },
+                        result: { description: "Result returned by the MCP method." },
+                        error: { type: "object", description: "Error object when the request fails." }
                     }
                 }
             }

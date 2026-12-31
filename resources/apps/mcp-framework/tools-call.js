@@ -1,28 +1,31 @@
 doc
-    .description("Resolves a registered MCP tool and dispatches to the configured sibling callback")
+    .description("Call a registered MCP tool.")
     .inSchema({
         type: "object",
+        description: "JSON-RPC request that calls a registered MCP tool.",
         required: ["jsonrpc", "id", "method"],
         properties: {
-            jsonrpc: { type: "string" },
-            id: {},
-            method: { type: "string" },
+            jsonrpc: { type: "string", description: "JSON-RPC protocol version. Use 2.0." },
+            id: { description: "Request id returned in the JSON-RPC response." },
+            method: { type: "string", description: "MCP method name. Use tools/call." },
             params: {
                 type: "object",
+                description: "Tool name and arguments.",
                 properties: {
-                    name: { type: "string" },
-                    arguments: { type: "object" }
+                    name: { type: "string", description: "Registered tool name to call." },
+                    arguments: { type: "object", description: "Arguments passed to the tool handler." }
                 }
             }
         }
     })
     .outSchema({
         type: "object",
+        description: "Handler result that carries the tool response or an error.",
         required: ["ok"],
         properties: {
-            ok: { type: "boolean" },
-            result: { type: "object" },
-            error: { type: "object" }
+            ok: { type: "boolean", description: "True when the tool call succeeds." },
+            result: { type: "object", description: "Tool result returned to the MCP client." },
+            error: { type: "object", description: "Error details when the tool call fails." }
         }
     })
     .run(() => {
